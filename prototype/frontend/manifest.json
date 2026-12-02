@@ -1,0 +1,9 @@
+{
+  "name": "SIGAP Sampah — Petugas TPS",
+  "short_name": "SIGAP TPS",
+  "start_url": "/pwa.html",
+  "display": "standalone",
+  "background_color": "#f4f7f5",
+  "theme_color": "#103b25",
+  "icons": []
+}

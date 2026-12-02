@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "author": "Kelompok 7 - TI ITS (SIGAP Sampah)",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "esp",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-hx711",
+      "id": "hx1",
+      "top": -180,
+      "left": 210,
+      "attrs": { "type": "5kg" }
+    },
+    {
+      "type": "board-ssd1306",
+      "id": "oled1",
+      "top": -180,
+      "left": -30,
+      "attrs": { "i2cAddress": "0x3c" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_org",
+      "top": 60,
+      "left": -210,
+      "attrs": { "color": "green", "label": "ORGANIK" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_anorg",
+      "top": 120,
+      "left": -210,
+      "attrs": { "color": "yellow", "label": "ANORGANIK" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_res",
+      "top": 180,
+      "left": -210,
+      "attrs": { "color": "grey", "label": "RESIDU" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_kirim",
+      "top": 240,
+      "left": -210,
+      "attrs": { "color": "blue", "label": "KIRIM" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led1",
+      "top": 190,
+      "left": 180,
+      "attrs": { "color": "green", "label": "MQTT" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r1",
+      "top": 250,
+      "left": 170,
+      "attrs": { "value": "220" }
+    }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "esp:3V3", "hx1:VCC", "red", [ "v0" ] ],
+    [ "esp:GND.2", "hx1:GND", "black", [ "v0" ] ],
+    [ "esp:16", "hx1:DT", "green", [ "v0" ] ],
+    [ "esp:4", "hx1:SCK", "blue", [ "v0" ] ],
+    [ "oled1:VCC", "esp:3V3", "red", [ "v0" ] ],
+    [ "oled1:GND", "esp:GND.2", "black", [ "v0" ] ],
+    [ "oled1:SDA", "esp:21", "cyan", [ "v0" ] ],
+    [ "oled1:SCL", "esp:22", "orange", [ "v0" ] ],
+    [ "btn_org:1.r", "esp:25", "green", [ "h0" ] ],
+    [ "btn_org:2.r", "esp:GND.1", "black", [ "h0" ] ],
+    [ "btn_anorg:1.r", "esp:26", "gold", [ "h0" ] ],
+    [ "btn_anorg:2.r", "esp:GND.1", "black", [ "h0" ] ],
+    [ "btn_res:1.r", "esp:27", "gray", [ "h0" ] ],
+    [ "btn_res:2.r", "esp:GND.1", "black", [ "h0" ] ],
+    [ "btn_kirim:1.r", "esp:14", "blue", [ "h0" ] ],
+    [ "btn_kirim:2.r", "esp:GND.1", "black", [ "h0" ] ],
+    [ "esp:2", "r1:1", "green", [ "v0" ] ],
+    [ "r1:2", "led1:A", "green", [ "v0" ] ],
+    [ "led1:C", "esp:GND.2", "black", [ "v0" ] ]
+  ],
+  "dependencies": {}
+}

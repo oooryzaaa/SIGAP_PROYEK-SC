@@ -1,0 +1,5 @@
+HX711
+PubSubClient
+ArduinoJson
+Adafruit SSD1306
+Adafruit GFX Library

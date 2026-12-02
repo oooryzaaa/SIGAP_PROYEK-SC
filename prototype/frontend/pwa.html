@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PWA Petugas TPS — SIGAP Sampah (Kelompok 7)</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body class="pwa-body">
+  <header class="pwa-header">
+    <div>
+      <strong style="font-size:1.05rem;">SIGAP Sampah &mdash; Petugas TPS</strong><br/>
+      <small id="net-status">Status: Online</small>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span id="queue-badge" class="chip" style="background:rgba(255,255,255,0.2);color:#fff;border-color:rgba(255,255,255,0.35);">Antrean: 0</span>
+    </div>
+  </header>
+
+  <section class="pwa-step">
+    <h3>1. Pilih Kategori Sampah</h3>
+    <div class="cat-grid">
+      <button type="button" class="cat-btn selected" data-cat="organik">Organik</button>
+      <button type="button" class="cat-btn" data-cat="anorganik">Anorganik</button>
+      <button type="button" class="cat-btn" data-cat="residu">Residu</button>
+    </div>
+  </section>
+
+  <section class="pwa-step">
+    <h3>2. Pilih Lokasi &amp; Isi Bobot (kg)</h3>
+    <div class="form-row">
+      <label for="pwa-site">Lokasi TPS</label>
+      <select id="pwa-site" class="big-input" style="font-size:0.98rem;"></select>
+    </div>
+    <div class="form-row">
+      <label for="pwa-weight">Bobot Sampah (kg)</label>
+      <input id="pwa-weight" class="big-input" type="number" step="0.1" placeholder="contoh: 240" />
+    </div>
+  </section>
+
+  <section class="pwa-step">
+    <h3>3. Foto Bukti &amp; Kirim</h3>
+    <div class="form-row">
+      <input id="pwa-photo" type="file" accept="image/*" capture="environment" />
+    </div>
+    <button id="pwa-submit" type="button" class="big-submit">KIRIM DATA TONASE</button>
+    <div id="pwa-result" class="result-box hidden"></div>
+  </section>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 4px 16px;font-size:0.78rem;color:var(--muted);">
+    <span>Kelompok 7 &mdash; TI FTEIC ITS</span>
+    <a href="/" style="color:var(--green);font-weight:700;text-decoration:none;">&larr; Kembali ke Dasbor DLH</a>
+  </div>
+
+  <script src="/pwa.js"></script>
+</body>
+</html>

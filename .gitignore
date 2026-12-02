@@ -1,0 +1,20 @@
+# Folder lokal yang tidak boleh masuk repo
+.commandcode/
+
+# Python cache & virtualenv
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Database runtime & upload uji coba
+prototype/backend/sigap.db
+prototype/backend/sigap.db-shm
+prototype/backend/sigap.db-wal
+prototype/backend/uploads/*
+!prototype/backend/uploads/.gitkeep
+
+# Environment & OS files
+.env
+.DS_Store
+Thumbs.db

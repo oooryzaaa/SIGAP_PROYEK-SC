@@ -1,0 +1,24 @@
+PETUNJUK MENJALANKAN SMART SCALE VIRTUAL DI WOKWI
+==================================================
+
+1. Buka https://wokwi.com/ di browser.
+2. Klik "New Project" -> pilih "ESP32" (template Arduino / ESP32).
+3. Salin isi file berikut dari folder `prototype/firmware/wokwi/`:
+   - Tab `sketch.ino`  <- tempel isi `sketch.ino`
+   - Tab `diagram.json` <- tempel isi `diagram.json`
+   - Tab `libraries.txt` <- buat/tempel di Library Manager atau tab `libraries.txt`
+     (daftar library: HX711, PubSubClient, ArduinoJson, Adafruit SSD1306, Adafruit GFX Library)
+4. Klik tombol Start Simulation (ikon Play hijau).
+5. Tunggu Serial Monitor & OLED menampilkan `W:OK M:OK` dan LED hijau menyala.
+6. Klik komponen `hx1` (HX711) pada kanvas Wokwi -> akan muncul slider beban (0 - 5 kg).
+7. Geser slider ke berat tertentu (misalnya 2.4 kg -> akan dikonversi ×100 menjadi 240 kg di TPS3R-01).
+8. Tekan tombol kategori:
+   - Hijau  = ORGANIK
+   - Kuning = ANORGANIK
+   - Abu    = RESIDU
+9. Tekan tombol Biru (`KIRIM`) untuk mengirim penimbangan via MQTT ke broker.hivemq.com.
+10. Lihat di Dasbor SIGAP Sampah (tab Ringkasan atau Perangkat IoT): data langsung masuk dengan sumber `sensor` dan status perangkat `SS-TPS3R-01` online!
+
+Catatan Uji Koneksi Offline (Ring Buffer):
+- Jika koneksi WiFi/MQTT putus sementara (misal saat demo memutuskan jaringan), tekan `KIRIM` beberapa kali -> OLED menampilkan `B:1`, `B:2`, dst.
+- Saat tersambung kembali, firmware otomatis mengirim seluruh isi buffer ke broker.
