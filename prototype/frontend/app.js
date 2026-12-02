@@ -37,6 +37,9 @@ document.querySelectorAll(".tab-btn").forEach((btn) => {
     btn.classList.add("active");
     const target = document.getElementById("tab-" + btn.dataset.tab);
     if (target) target.classList.add("active");
+    if (window.Sigap3D) {
+      window.Sigap3D.setActive(btn.dataset.tab === "mockup3d");
+    }
     const titleEl = document.getElementById("topbar-page-title");
     if (titleEl && btn.dataset.title) titleEl.innerHTML = btn.dataset.title;
     sidebarEl.classList.remove("open");
@@ -235,6 +238,9 @@ function renderEntries(items) {
     : `<tr><td colspan="5">Belum ada entri untuk filter ini.</td></tr>`;
 
   const sensorRows = items.filter((e) => e.source === "sensor").slice(0, 20);
+  if (sensorRows.length > 0 && window.Sigap3D) {
+    window.Sigap3D.syncSensorEntry(sensorRows[0]);
+  }
   document.getElementById("sensor-tbody").innerHTML =
     sensorRows.length === 0
       ? `<tr><td colspan="6">Belum ada data sensor langsung (kirim dari Wokwi SIGAP_KEL7 untuk melihat entri live).</td></tr>`

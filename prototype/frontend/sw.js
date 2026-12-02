@@ -1,8 +1,8 @@
-const CACHE_NAME = "sigap-pwa-v2";
+const CACHE_NAME = "sigap-pwa-v3";
 const SHELL_FILES = [
   "/pwa.html",
-  "/pwa.js?v=2",
-  "/style.css?v=2",
+  "/pwa.js?v=3",
+  "/style.css?v=3",
   "/manifest.json",
 ];
 

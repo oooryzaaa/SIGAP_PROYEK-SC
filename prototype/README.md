@@ -102,6 +102,7 @@ Gunakan urutan berikut saat merekam video demo layar terbagi (Wokwi + Dasbor DLH
 - **Gambar 7:** Tangkapan layar **Notifikasi WASPADA & KRITIS** (banner merah + panel Pratinjau Telegram DLH).
 - **Gambar 8:** Tangkapan layar **Tab Rekonsiliasi** (baris anomali) & **Tab Simulasi What-If**.
 - **Gambar 9:** Tangkapan layar **Tab Admin & Ambang** (pengaturan ambang KRITIS dan toggle Mode Pengamatan).
+- **Tambahan PPT/Video (Mockup 3D IoT):** Buka tab **Mockup 3D IoT** di dasbor untuk memutar model 3D Smart Scale TPS3R (`SS-TPS3R-01`), aktifkan **Exploded View** atau **Transparan X-Ray** untuk menjelaskan ESP32 + HX711 + Modem 4G + Load Cell di video, lalu klik **Unduh PNG** untuk memasukkan gambar bersihnya ke PPT.
 
 ---
 
