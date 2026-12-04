@@ -1,0 +1,64 @@
+{
+  "durations": {
+    "m02_landing_hero_sankey": 26.6,
+    "m03_landing_field_iot": 20.933,
+    "m04_landing_slider_footer": 21.533,
+    "m05_login": 6.067,
+    "m05_pwa": 14.967,
+    "m06_dash_ringkasan": 8.233,
+    "m07_dash_map": 12.333,
+    "m08_dash_cocok": 7.867,
+    "m09_dash_simulasi": 9.3,
+    "m10_admin_kpi": 10.733,
+    "m10_mobile_aduan": 14.0
+  },
+  "clicks": {
+    "m02_landing_hero_sankey": [],
+    "m03_landing_field_iot": [
+      15.73,
+      18.76
+    ],
+    "m04_landing_slider_footer": [
+      8.36,
+      10.76
+    ],
+    "m05_login": [
+      0.6,
+      1.99,
+      3.74
+    ],
+    "m05_pwa": [
+      1.8,
+      3.1,
+      4.3,
+      10.6
+    ],
+    "m06_dash_ringkasan": [
+      3.68
+    ],
+    "m07_dash_map": [
+      3.49,
+      7.54,
+      10.04
+    ],
+    "m08_dash_cocok": [
+      2.69
+    ],
+    "m09_dash_simulasi": [
+      2.05,
+      4.6,
+      7.33
+    ],
+    "m10_admin_kpi": [
+      2.16,
+      3.98,
+      9.13
+    ],
+    "m10_mobile_aduan": [
+      0.86,
+      2.84,
+      5.75,
+      10.76
+    ]
+  }
+}
