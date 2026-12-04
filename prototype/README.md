@@ -29,11 +29,14 @@ prototype/
   simulator/
     simulator.py        # Simulator 8 TPS3R (TPS3R-02..09) + rit jembatan timbang TPA
   frontend/
-    index.html, app.js  # Dasbor DLH (Ringkasan, Perangkat IoT, Rekonsiliasi, What-If, Admin, Mockup)
-    pwa.html, pwa.js    # PWA Petugas TPS (3 langkah, foto bukti wajib, antrean offline)
-    style.css, manifest.json, sw.js, vendor/chart.umd.min.js
+    index.html          # Beranda
+    login.html, register.html
+    dashboard.html      # Dasbor (perlu masuk)
+    pwa.html, sw.js     # Aplikasi petugas, antrean offline
+    css/, js/, assets/, vendor/
   scripts/
     smoke_test.py       # Pengujian otomatis terintegrasi
+    create_user.py      # Membuat akun admin/petugas
 ```
 
 ---
@@ -44,35 +47,40 @@ prototype/
 
 ### Langkah 1 — Pasang Dependensi
 ```powershell
-cd C:\Users\Oryza\SEM5\SC-PRAK\prototype
+cd prototype
 pip install -r requirements.txt
 ```
 
-### Langkah 2 — Jalankan Backend + Dasbor
+### Langkah 2 — Buat Akun Admin lalu Jalankan Server
 ```powershell
-cd C:\Users\Oryza\SEM5\SC-PRAK\prototype\backend
+cd prototype
+python scripts/create_user.py "Nama Admin" admin@contoh.id admin
+cd backend
 python -m uvicorn app:app --port 8000
 ```
 *(Opsional Telegram sungguhan: set environment variable `TELEGRAM_BOT_TOKEN` dan `TELEGRAM_CHAT_ID` sebelum menjalankan uvicorn. Tanpa env var tersebut, alert tetap tampil rapi di panel **Notifikasi (Pratinjau Telegram DLH)** pada dasbor.)*
 
 Buka di browser:
-- **Dasbor DLH:** http://127.0.0.1:8000/
-- **PWA Petugas TPS:** http://127.0.0.1:8000/pwa.html
+- **Beranda:** http://127.0.0.1:8000/
+- **Dasbor (admin):** http://127.0.0.1:8000/dashboard.html
+- **Aplikasi petugas:** http://127.0.0.1:8000/pwa.html
+
+API data memerlukan sesi masuk. `/api/ingest` (alat/simulator) tetap terbuka untuk prototipe. Ekspor SIPSN untuk sistem luar aktif hanya bila env `SIGAP_SIPSN_TOKEN` diisi (header `X-API-Token`).
 
 ### Langkah 3 — Jalankan Simulator Python *(terminal terpisah)*
 Untuk mengisi data live dari 8 TPS3R lain (`TPS3R-02..09`) dan jembatan timbang TPA Benowo:
 ```powershell
-cd C:\Users\Oryza\SEM5\SC-PRAK\prototype
+cd prototype
 python simulator/simulator.py --mode mqtt --interval 3
 ```
 *(Jika jaringan memblokir port MQTT 1883, gunakan `--mode http --base-url http://127.0.0.1:8000`.)*
 
 ### Langkah 4 — Jalankan Smart Scale Virtual di Wokwi
 1. Buka proyek Wokwi kelompok kami langsung di **[SIGAP_KEL7 - Wokwi ESP32 Simulator](https://wokwi.com/projects/482322268047801345)** *(atau bila membuat proyek baru dari awal di https://wokwi.com/, salin isi `firmware/wokwi/sketch.ino`, `firmware/wokwi/diagram.json`, dan pustaka dari `firmware/wokwi/libraries.txt`)*.
-2. Klik **Start Simulation**. Tunggu OLED menampilkan `W:OK M:OK` dan LED hijau menyala.
+2. Klik **Start Simulation**. Tunggu bilah atas OLED menampilkan `WiFi MQTT` dan LED hijau menyala.
 3. Klik modul **HX711** di kanvas → geser slider beban (misal `2,4 kg` = `240 kg` skala TPS3R).
 4. Pilih kategori (**ORGANIK / ANORGANIK / RESIDU**) lalu tekan tombol biru **KIRIM**.
-5. Data otomatis masuk ke Dasbor tab **Perangkat IoT** & **Ringkasan** dengan `source = sensor`.
+5. Data otomatis masuk ke Dasbor menu **Titik** dan **Ringkasan** dengan `source = sensor`.
 
 > **Catatan Teknis Firmware:**
 > - `CALIBRATION_FACTOR` diset `420.0f` untuk `wokwi-hx711` tipe `5kg`. Silakan verifikasi ulang saat simulasi pertama (bila pembacaan `1.0 kg` di slider menyimpang, sesuaikan konstanta ini).
@@ -84,13 +92,13 @@ python simulator/simulator.py --mode mqtt --interval 3
 
 Gunakan urutan berikut saat merekam video demo layar terbagi (Wokwi + Dasbor DLH + PWA):
 
-1. **Tunjukkan Masalah Awal:** Buka tab **Ringkasan** Dasbor DLH → klik **Replay Normal** (atau tunjukkan grafik garis `~1.623,95 ton/hari` melampaui garis kapasitas gasifikasi `1.000 ton/hari`, menghasilkan residu `±624 ton/hari`).
-2. **Aksi Smart Scale IoT (Wokwi):** Di jendela Wokwi, geser slider HX711 (misal `2,5 kg` → `250 kg`), pilih **Organik**, tekan **KIRIM**. Tunjukkan angka langsung masuk di tabel Entri Terbaru & tab **Perangkat IoT** (`SS-TPS3R-01` Online).
-3. **Input Manual PWA Petugas:** Buka `http://127.0.0.1:8000/pwa.html`, pilih kategori **Organik**, isi bobot `180`, unggah foto bukti, klik **KIRIM DATA TONASE** → muncul status hijau `VALID`.
-4. **Uji Validasi Rentang:** Di PWA, masukkan bobot tidak wajar `99999` → klik **KIRIM** → muncul status merah `DITOLAK` karena melebihi batas wajar TPS.
-5. **Replay 30 Hari & Peringatan Dini (WASPADA → KRITIS):** Di Dasbor DLH, klik **Replay Waspada** (hanya level **WASPADA** terpicu), lalu klik **Replay Kritis** → banner merah berkedip muncul, status menjadi **KRITIS**, dan panel **Notifikasi (Pratinjau Telegram DLH)** menampilkan pesan alert.
-6. **Rekonsiliasi Hulu–Hilir:** Buka tab **Rekonsiliasi** → tunjukkan grafik hulu vs TPA dan baris berwarna merah (**ANOMALI**) saat selisih hulu–hilir melebihi toleransi.
-7. **Simulasi What-If:** Buka tab **Simulasi What-If** → klik preset **35,29% (Target Perwali)** (residu masih ~51 ton/hari) dan geser ke **38,4%** (residu mendekati 0 ton/hari).
+1. **Masalah awal:** menu **Atur** → **Hari normal**, lalu **Ringkasan** (batang 30 hari melewati kapasitas 1.000 ton/hari).
+2. **Smart Scale (Wokwi):** geser slider HX711, pilih **Organik**, tekan **KIRIM**. Data muncul di **Ringkasan** dan **Titik** (`TPS3R-01` aktif).
+3. **Input petugas:** buka `/pwa.html`, pilih **Organik**, isi `180`, ambil foto, **Kirim setoran** → `Tercatat`.
+4. **Validasi rentang:** isi `99999` → ditolak karena melebihi batas wajar TPS.
+5. **Peringatan dini:** menu **Atur** → **Hari waspada**, lalu **Hari kritis** → status **Kritis** dan daftar **Peringatan** terisi.
+6. **Rekonsiliasi:** menu **Cocokkan** → batang bertanda saat selisih melewati toleransi.
+7. **Simulasi:** menu **Simulasi** → **Perwali 35,29%**, lalu **Impas 38,4%**.
 
 ---
 
@@ -98,18 +106,18 @@ Gunakan urutan berikut saat merekam video demo layar terbagi (Wokwi + Dasbor DLH
 
 - **Gambar 4:** Tangkapan layar rangkaian `ESP32 + HX711 + OLED + 4 Tombol` di Wokwi (`firmware/wokwi/diagram.json` saat simulasi berjalan).
 - **Gambar 5:** Tangkapan layar **PWA Petugas TPS** (`http://127.0.0.1:8000/pwa.html`) saat input 3 langkah + hasil validasi.
-- **Gambar 6:** Tangkapan layar **Dasbor DLH — Tab Ringkasan** (grafik tonase masuk vs kapasitas 1.000 ton/hari, residu harian, dan status).
-- **Gambar 7:** Tangkapan layar **Notifikasi WASPADA & KRITIS** (banner merah + panel Pratinjau Telegram DLH).
-- **Gambar 8:** Tangkapan layar **Tab Rekonsiliasi** (baris anomali) & **Tab Simulasi What-If**.
-- **Gambar 9:** Tangkapan layar **Tab Admin & Ambang** (pengaturan ambang KRITIS dan toggle Mode Pengamatan).
-- **Tambahan PPT/Video (Mockup 3D IoT):** Buka tab **Mockup 3D IoT** di dasbor untuk memutar model 3D Smart Scale TPS3R (`SS-TPS3R-01`), aktifkan **Exploded View** atau **Transparan X-Ray** untuk menjelaskan ESP32 + HX711 + Modem 4G + Load Cell di video, lalu klik **Unduh PNG** untuk memasukkan gambar bersihnya ke PPT.
+- **Gambar 6:** Dasbor menu **Ringkasan** (tonase 30 hari, kapasitas, status).
+- **Gambar 7:** Status **Kritis** dan daftar **Peringatan**.
+- **Gambar 8:** Menu **Cocokkan** (hari tidak cocok) dan menu **Simulasi**.
+- **Gambar 9:** Menu **Atur** (ambang kritis dan mode pengamatan).
+- **Tambahan PPT/Video:** menu **Alat** → putar model 3D, tekan **Bongkar**, lalu **Unduh PNG**.
 
 ---
 
 ## 5. Menjalankan Smoke Test Otomatis
 
 ```powershell
-cd C:\Users\Oryza\SEM5\SC-PRAK\prototype
+cd prototype
 python scripts/smoke_test.py
 ```
 Output yang diharapkan di akhir adalah `ALL CHECKS PASSED`.

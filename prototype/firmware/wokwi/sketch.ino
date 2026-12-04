@@ -211,40 +211,56 @@ void tryReconnectMqtt() {
   }
 }
 
+// Tata letak OLED 128x64: bilah status, angka besar, tiga tab kategori.
+void drawCentered(const char* text, int cx, int y) {
+  display.setCursor(cx - (int)strlen(text) * 3, y);
+  display.print(text);
+}
+
 void updateDisplay() {
   display.clearDisplay();
   display.setTextSize(1);
-  display.setTextColor(SSD1306_WHITE);
 
-  display.setCursor(0, 0);
-  display.print("SIGAP ");
-  display.print(SITE_ID);
-
-  display.setCursor(0, 10);
-  display.print("W:");
-  display.print(WiFi.status() == WL_CONNECTED ? "OK" : "--");
-  display.print(" M:");
-  display.print(mqttClient.connected() ? "OK" : "OFF");
-  display.print(" B:");
+  // Bilah atas
+  display.fillRoundRect(0, 0, 128, 11, 3, SSD1306_WHITE);
+  display.setTextColor(SSD1306_BLACK);
+  display.setCursor(3, 2);
+  display.print("SIGAP");
+  display.setCursor(44, 2);
+  display.print(WiFi.status() == WL_CONNECTED ? "WiFi" : "----");
+  display.setCursor(74, 2);
+  display.print(mqttClient.connected() ? "MQTT" : "----");
+  display.setCursor(104, 2);
+  display.print("B");
   display.print(bufCount);
 
-  display.setCursor(0, 22);
-  display.print("Kat: ");
-  display.println(categories[selectedCatIdx]);
+  // Berat berskala, rata tengah
+  char weight[10];
+  dtostrf(currentRawKg * SCALE_FACTOR, 1, 1, weight);
+  display.setTextColor(SSD1306_WHITE);
+  display.setTextSize(3);
+  int width = (int)strlen(weight) * 18;
+  display.setCursor((116 - width) / 2, 15);
+  display.print(weight);
+  display.setTextSize(1);
+  display.print("kg");
 
-  display.setCursor(0, 34);
-  display.print("Mini: ");
-  display.print(currentRawKg, 2);
-  display.println(" kg");
+  // Pesan aksi terakhir
+  drawCentered(lastActionMsg.c_str(), 64, 40);
 
-  display.setCursor(0, 44);
-  display.print("Skala: ");
-  display.print(currentRawKg * SCALE_FACTOR, 1);
-  display.println(" kg");
-
-  display.setCursor(0, 55);
-  display.print(lastActionMsg);
-
+  // Tab kategori, yang aktif diblok
+  const char* tabs[] = {"ORG", "ANORG", "RESIDU"};
+  for (int i = 0; i < 3; i++) {
+    int x = i * 43;
+    if (i == selectedCatIdx) {
+      display.fillRoundRect(x, 52, 42, 12, 4, SSD1306_WHITE);
+      display.setTextColor(SSD1306_BLACK);
+    } else {
+      display.drawRoundRect(x, 52, 42, 12, 4, SSD1306_WHITE);
+      display.setTextColor(SSD1306_WHITE);
+    }
+    drawCentered(tabs[i], x + 21, 54);
+  }
   display.display();
 }
 

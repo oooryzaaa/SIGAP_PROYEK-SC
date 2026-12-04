@@ -1,6 +1,6 @@
 import math
 import sqlite3
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
 from db import db_lock, get_conn
@@ -17,9 +17,30 @@ def now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+def fmt_id(value: float, digits: int = 1) -> str:
+    """Angka format Indonesia: 1.623,9."""
+    return f"{value:,.{digits}f}".translate(str.maketrans(",.", ".,"))
+
+
+def clock_progress() -> float:
+    """Bagian hari yang sudah berlalu menurut jam lokal server."""
+    t = datetime.now()
+    return (t.hour * 3600 + t.minute * 60 + t.second) / 86400.0
+
+
 def get_settings_dict(conn: sqlite3.Connection) -> Dict[str, str]:
+    """sim_date selalu hari ini. day_progress mengikuti jam, kecuali hari ini berisi data
+    TPA sintetis (replay atau riwayat demo): saat itu progres tersimpan yang dipakai."""
     rows = conn.execute("SELECT key, value FROM settings").fetchall()
-    return {r["key"]: r["value"] for r in rows}
+    settings = {r["key"]: r["value"] for r in rows}
+    settings["sim_date"] = date.today().isoformat()
+    simulated = conn.execute(
+        "SELECT 1 FROM entries WHERE sim_date = ? AND synthetic = 1 AND site_id = 'TPA-BENOWO' LIMIT 1",
+        (settings["sim_date"],),
+    ).fetchone()
+    if not simulated:
+        settings["day_progress"] = str(clock_progress())
+    return settings
 
 
 def get_setting_float(settings: Dict[str, str], key: str, default: float) -> float:
@@ -44,13 +65,13 @@ def validate_entry(
     if weight_kg > limit:
         return (
             "ditolak",
-            f"Bobot {weight_kg:.1f} kg melebihi batas wajar {site_type} ({limit:,.0f} kg per penimbangan).",
+            f"Bobot {fmt_id(weight_kg)} kg melebihi batas wajar {site_type} ({fmt_id(limit, 0)} kg per penimbangan).",
         )
 
     hist_rows = conn.execute(
         """
         SELECT weight_kg FROM entries
-        WHERE site_id = ? AND status IN ('valid', 'ditandai')
+        WHERE site_id = ? AND status IN ('valid', 'ditandai') AND synthetic = 0
         ORDER BY id DESC LIMIT 100
         """,
         (site_id,),
@@ -65,7 +86,7 @@ def validate_entry(
             if z > 3.0:
                 return (
                     "ditandai",
-                    f"Bobot {weight_kg:.1f} kg menyimpang dari riwayat titik (z-score {z:.2f} > 3,0).",
+                    f"Bobot {fmt_id(weight_kg)} kg menyimpang dari riwayat titik (z-score {fmt_id(z, 2)} > 3,0).",
                 )
 
     return "valid", "Tervalidasi otomatis dalam rentang wajar."
@@ -79,6 +100,8 @@ def record_entry(
     photo_path: Optional[str] = None,
     device_id: Optional[str] = None,
     sim_date_override: Optional[str] = None,
+    officer: Optional[str] = None,
+    synthetic: bool = False,
 ) -> Dict[str, Any]:
     with db_lock():
         conn = get_conn()
@@ -91,8 +114,8 @@ def record_entry(
                 """
                 INSERT INTO entries(
                     site_id, source, category, weight_kg, sim_date,
-                    created_at, photo_path, status, reason, device_id
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    created_at, photo_path, status, reason, device_id, officer, synthetic
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     site_id,
@@ -105,6 +128,8 @@ def record_entry(
                     status,
                     reason,
                     device_id,
+                    officer,
+                    int(synthetic),
                 ),
             )
             entry_id = cur.lastrowid
@@ -120,6 +145,17 @@ def record_entry(
             return dict(row)
         finally:
             conn.close()
+
+
+def has_real_entries(conn: sqlite3.Connection, day: str, tpa_only: bool = False) -> bool:
+    """Ada data asli (bukan simulasi) yang terhitung pada tanggal itu."""
+    sql = (
+        "SELECT 1 FROM entries e JOIN sites s ON s.id = e.site_id"
+        " WHERE e.synthetic = 0 AND e.status IN ('valid', 'ditandai') AND e.sim_date = ?"
+    )
+    if tpa_only:
+        sql += " AND s.type = 'TPA'"
+    return conn.execute(sql + " LIMIT 1", (day,)).fetchone() is not None
 
 
 def daily_series(days: int = 30) -> List[Dict[str, Any]]:
@@ -213,8 +249,11 @@ def _compute_summary_unlocked(conn: sqlite3.Connection) -> Dict[str, Any]:
     else:
         rata2_30 = 1623.95
 
-    if day_progress >= 0.25 and masuk_hari_ini > 0:
-        proyeksi = round(masuk_hari_ini / min(day_progress, 1.0), 2)
+    # Sebelum seperempat hari ekstrapolasi belum layak. Tonase yang sudah melewati
+    # rata-rata tetap dihitung apa adanya karena itu batas bawah proyeksi.
+    if masuk_hari_ini > 0 and (day_progress >= 0.25 or masuk_hari_ini > rata2_30):
+        divisor = min(day_progress, 1.0) if day_progress >= 0.25 else 1.0
+        proyeksi = round(masuk_hari_ini / divisor, 2)
         residu_proyeksi = round(max(0.0, proyeksi - cap), 2)
         collecting = False
     else:
@@ -235,7 +274,7 @@ def _compute_summary_unlocked(conn: sqlite3.Connection) -> Dict[str, Any]:
         "masuk_hari_ini": masuk_hari_ini,
         "hulu_hari_ini": hulu_hari_ini,
         "proyeksi": proyeksi,
-        "proyeksi_label": "mengumpulkan data" if collecting else f"{proyeksi:,.2f} ton",
+        "proyeksi_label": "mengumpulkan data" if collecting else f"{fmt_id(proyeksi, 2)} ton",
         "rata2_30": rata2_30,
         "residu_proyeksi": residu_proyeksi,
         "residu_hari_ini": round(max(0.0, masuk_hari_ini - cap), 2),
@@ -286,14 +325,14 @@ def evaluate_alerts() -> List[Dict[str, Any]]:
                 candidates.append(
                     (
                         "WASPADA",
-                        f"Proyeksi tonase masuk TPA Benowo hari ini ({proyeksi:,.1f} ton) melampaui rata-rata 30 hari ({rata2_30:,.1f} ton).",
+                        f"Proyeksi tonase masuk TPA Benowo hari ini ({fmt_id(proyeksi)} ton) melampaui rata-rata 30 hari ({fmt_id(rata2_30)} ton).",
                     )
                 )
             if residu_proyeksi > kritis_thresh and "KRITIS" not in existing_levels:
                 candidates.append(
                     (
                         "KRITIS",
-                        f"Proyeksi residu tertimbun TPA Benowo ({residu_proyeksi:,.1f} ton/hari) melampaui ambang KRITIS DLH ({kritis_thresh:,.1f} ton/hari). Perlu mitigasi penumpukan landfill.",
+                        f"Proyeksi residu tertimbun TPA Benowo ({fmt_id(residu_proyeksi)} ton/hari) melampaui ambang KRITIS DLH ({fmt_id(kritis_thresh)} ton/hari). Perlu mitigasi penumpukan landfill.",
                     )
                 )
 
@@ -328,10 +367,10 @@ def evaluate_alerts() -> List[Dict[str, Any]]:
         finally:
             conn.close()
 
-    # Kirim Telegram di luar lock DB; di mode prototipe tanpa token Telegram, sent=1
-    # menandakan notifikasi aktif di panel pratinjau dasbor (bukan mode pengamatan).
+    # Kirim Telegram di luar lock DB. sent=1 hanya bila Telegram benar-benar menerima.
     for alert_id, level, msg in to_notify:
-        send_telegram_alert(level, msg)
+        if not send_telegram_alert(level, msg):
+            continue
         with db_lock():
             conn = get_conn()
             try:
@@ -414,8 +453,10 @@ def compute_what_if(pct: float) -> Dict[str, Any]:
         "masuk_ton": masuk,
         "residu_ton": residu,
         "catatan": (
-            "Simulasi ilustratif: angka 35,29% merupakan target pengurangan Perwali 64/2018 terhadap timbulan "
-            "(residu masih ~51 ton/hari pada model langsung), sedangkan ~38,4% menurunkan tonase masuk 1.623,95 menjadi ~1.000 ton/hari."
+            f"Simulasi ilustratif dari basis {fmt_id(baseline_masuk, 2)} ton/hari. Target Perwali 64/2018 (35,29%, "
+            f"terhadap timbulan) bila diterapkan langsung menyisakan residu "
+            f"{fmt_id(max(0.0, baseline_masuk * (1.0 - 0.3529) - cap))} ton/hari; pengurangan "
+            f"{fmt_id(max(0.0, 1.0 - cap / baseline_masuk) * 100)}% menurunkan tonase masuk ke {fmt_id(cap, 0)} ton."
         ),
         "referensi": [
             {

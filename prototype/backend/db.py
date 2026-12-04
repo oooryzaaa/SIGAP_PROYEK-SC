@@ -94,10 +94,50 @@ def init_db() -> None:
                     created_at TEXT NOT NULL
                 );
 
+                CREATE TABLE IF NOT EXISTS users (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    name TEXT NOT NULL,
+                    email TEXT NOT NULL UNIQUE,
+                    password_hash TEXT NOT NULL,
+                    role TEXT NOT NULL CHECK(role IN ('admin', 'petugas')),
+                    created_at TEXT NOT NULL
+                );
+
+                CREATE TABLE IF NOT EXISTS sessions (
+                    token_hash TEXT PRIMARY KEY,
+                    user_id INTEGER NOT NULL,
+                    expires_at INTEGER NOT NULL,
+                    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+                );
+
                 CREATE TABLE IF NOT EXISTS settings (
                     key TEXT PRIMARY KEY,
                     value TEXT NOT NULL
                 );
+                """
+            )
+            for stmt in (
+                "ALTER TABLE sites ADD COLUMN lat REAL",
+                "ALTER TABLE sites ADD COLUMN lng REAL",
+                "ALTER TABLE entries ADD COLUMN officer TEXT",
+                "ALTER TABLE entries ADD COLUMN synthetic INTEGER NOT NULL DEFAULT 0",
+                "ALTER TABLE users ADD COLUMN photo TEXT",
+            ):
+                try:
+                    conn.execute(stmt)
+                except sqlite3.OperationalError:
+                    pass  # kolom sudah ada
+            # Baris riwayat dari versi lama belum punya penanda sintetis.
+            conn.execute("UPDATE entries SET synthetic = 1 WHERE synthetic = 0 AND reason = 'Data historis terkalibrasi 2025'")
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS officers (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    name TEXT NOT NULL UNIQUE,
+                    site_id TEXT,
+                    shift TEXT,
+                    since TEXT
+                )
                 """
             )
             for k, v in default_settings.items():

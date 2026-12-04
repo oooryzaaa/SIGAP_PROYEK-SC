@@ -14,7 +14,8 @@ def send_telegram_alert(level: str, message: str) -> bool:
         logger.info("[NOTIFIER] Mode pratinjau lokal (%s): %s", level, message)
         return False
 
-    url = f"https://api.telegram.org/bot{token}/sendMessage"
+    base = os.environ.get("TELEGRAM_API_URL", "https://api.telegram.org")
+    url = f"{base}/bot{token}/sendMessage"
     payload = json.dumps(
         {
             "chat_id": chat_id,
@@ -31,5 +32,5 @@ def send_telegram_alert(level: str, message: str) -> bool:
         with urllib.request.urlopen(req, timeout=5) as resp:
             return 200 <= resp.status < 300
     except Exception as exc:
-        logger.warning("[NOTIFIER] Gagal kirim Telegram (%s): %s", level, exc)
+        logger.warning("[NOTIFIER] Gagal kirim Telegram (%s): %s", level, type(exc).__name__)
         return False

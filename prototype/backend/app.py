@@ -1,27 +1,32 @@
 import logging
+import math
 import os
 import random
+import secrets
 import threading
-import time
 import uuid
 from contextlib import asynccontextmanager
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from fastapi import FastAPI, File, Form, Header, HTTPException, UploadFile
+from fastapi import Cookie, Depends, FastAPI, File, Form, Header, HTTPException, UploadFile
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+from auth import require_admin, require_user, router as auth_router, user_from_token
 from db import UPLOAD_DIR, db_lock, get_conn, init_db
+from layanan import audit, image_ext as _image_ext, init_layanan, router as layanan_router
 from logic import (
+    HARD_LIMIT_KG,
     compute_what_if,
     daily_series,
     evaluate_alerts,
     get_reconciliation,
     get_settings_dict,
     get_summary,
+    has_real_entries,
     now_iso,
     record_entry,
 )
@@ -34,7 +39,8 @@ logger = logging.getLogger("sigap.app")
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 
 _sim_lock = threading.Lock()
-_sim_stop = threading.Event()
+_sim_control = threading.Lock()  # start/stop replay tidak boleh berjalan bersamaan
+_sim_stop = threading.Event()  # diganti baru untuk tiap replay
 _sim_thread: Optional[threading.Thread] = None
 _sim_state: Dict[str, Any] = {
     "running": False,
@@ -48,14 +54,21 @@ _sim_state: Dict[str, Any] = {
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
+    init_layanan()
     seed_sites()
     start_mqtt()
     yield
-    _sim_stop.set()
+    with _sim_control:
+        _stop_active_replay()
     stop_mqtt()
 
 
-app = FastAPI(title="SIGAP Sampah PoC API", lifespan=lifespan)
+app = FastAPI(title="SIGAP Sampah API", lifespan=lifespan)
+app.include_router(auth_router)
+app.include_router(layanan_router)
+
+LOGGED_IN = [Depends(require_user)]
+ADMIN_ONLY = [Depends(require_admin)]
 
 
 class SettingsUpdate(BaseModel):
@@ -79,16 +92,29 @@ class ReplayRequest(BaseModel):
     speed: float = 1.0
 
 
-def _clear_synthetic_data(conn) -> None:
-    # Pertahankan entri sensor asli (misalnya dari Wokwi) dan bersihkan data sintetis/simulasi lama
-    conn.execute("DELETE FROM entries WHERE source != 'sensor'")
-    conn.execute("DELETE FROM alerts")
+def _clear_synthetic_data(conn, since: str = "") -> None:
+    """Hapus hanya baris sintetis. Data jembatan timbang, ingest, dan petugas asli tetap."""
     today_iso = date.today().isoformat()
+    conn.execute("DELETE FROM entries WHERE synthetic = 1 AND sim_date >= ?", (since,))
+    # Peringatan dihitung ulang oleh pemanggil lewat evaluate_alerts(). Peringatan hari lampau
+    # yang didukung data jembatan timbang asli tidak dihapus.
+    conn.execute(
+        "DELETE FROM alerts WHERE sim_date >= ? OR sim_date NOT IN "
+        "(SELECT sim_date FROM entries WHERE synthetic = 0 AND site_id = 'TPA-BENOWO')",
+        (today_iso,),
+    )
     conn.execute("UPDATE settings SET value = ? WHERE key = 'sim_date'", (today_iso,))
+    # Tanpa data TPA sintetis, progres hari kembali mengikuti jam (lihat get_settings_dict).
     conn.execute("UPDATE settings SET value = '0' WHERE key = 'day_progress'")
 
 
-def _run_replay_worker(scenario: str, speed: float) -> None:
+def _split_kg(total_kg: float, site_type: str) -> List[float]:
+    """Pecah muatan agar tiap penimbangan tidak melewati batas wajar titiknya."""
+    count = max(1, math.ceil(total_kg / (HARD_LIMIT_KG[site_type] * 0.9)))
+    return [round(total_kg / count, 2)] * count
+
+
+def _run_replay_worker(scenario: str, speed: float, stop: threading.Event) -> None:
     rng = random.Random(20261203)
     spd = max(0.25, min(float(speed), 50.0))
     today = date.today()
@@ -105,16 +131,19 @@ def _run_replay_worker(scenario: str, speed: float) -> None:
     tps_ids = [f"TPS-KEL-{i:02d}" for i in range(1, 13)]
 
     try:
-        with _sim_lock:
-            _sim_state.update(
-                {"running": True, "scenario": scenario, "phase": "persiapan", "step": 0, "total_steps": 40}
-            )
-
         with db_lock():
             conn = get_conn()
             try:
-                _clear_synthetic_data(conn)
+                # Replay hanya mengganti 30 hari terakhir; riwayat yang lebih lama tetap.
+                _clear_synthetic_data(conn, (today - timedelta(days=30)).isoformat())
                 conn.commit()
+                # Tanggal yang sudah punya data jembatan timbang asli tidak ditambah angka sintetis.
+                real_tpa_days = {
+                    r[0]
+                    for r in conn.execute(
+                        "SELECT DISTINCT sim_date FROM entries WHERE synthetic = 0 AND site_id = 'TPA-BENOWO' AND status IN ('valid', 'ditandai')"
+                    )
+                }
             finally:
                 conn.close()
 
@@ -134,7 +163,7 @@ def _run_replay_worker(scenario: str, speed: float) -> None:
         scale_to_official = 1623.95 / mean_factor
 
         for step_idx, (d, factor) in enumerate(raw_factors, start=1):
-            if _sim_stop.is_set():
+            if stop.is_set():
                 return
 
             d_iso = d.isoformat()
@@ -149,9 +178,10 @@ def _run_replay_worker(scenario: str, speed: float) -> None:
             ts = f"{d_iso}T16:00:00+00:00"
             rows_to_insert = []
             # TPA Benowo agregat harian
-            rows_to_insert.append(
-                ("TPA-BENOWO", "jembatan_timbang", "residu", round(tpa_ton * 1000.0, 2), d_iso, ts, None, "valid", "Data historis terkalibrasi 2025", "WB-TPA-01")
-            )
+            if d_iso not in real_tpa_days:
+                rows_to_insert.append(
+                    ("TPA-BENOWO", "jembatan_timbang", "residu", round(tpa_ton * 1000.0, 2), d_iso, ts, None, "valid", "Data historis terkalibrasi 2025", "WB-TPA-01")
+                )
             # Sebar hulu: 60% organik (mencakup sisa makanan 55,5%), 20% anorganik, 20% residu
             hulu_kg = hulu_ton * 1000.0
             tps3r_share = hulu_kg * 0.65
@@ -178,8 +208,8 @@ def _run_replay_worker(scenario: str, speed: float) -> None:
                         """
                         INSERT INTO entries(
                             site_id, source, category, weight_kg, sim_date,
-                            created_at, photo_path, status, reason, device_id
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                            created_at, photo_path, status, reason, device_id, synthetic
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
                         """,
                         rows_to_insert,
                     )
@@ -190,7 +220,7 @@ def _run_replay_worker(scenario: str, speed: float) -> None:
             with _sim_lock:
                 _sim_state.update({"phase": f"replay_riwayat ({d_iso})", "step": step_idx})
 
-            time.sleep(min(0.6, 2.0 / spd))
+            stop.wait(min(0.6, 2.0 / spd))
 
         # Fase hari berjalan (10 langkah bertahap, total ~60s / speed)
         today_steps = 10
@@ -198,15 +228,22 @@ def _run_replay_worker(scenario: str, speed: float) -> None:
         per_step_hulu_kg = per_step_tpa_kg * 0.99  # hulu ~ TPA untuk hari ini
 
         for step in range(1, today_steps + 1):
-            if _sim_stop.is_set():
+            if stop.is_set():
                 return
 
             progress = round(step / today_steps, 2)
             # Pecah per rit (~8.000 kg/rit) agar masih lolos validasi rit TPA <= 15.000 kg
             rit_count = max(1, round(per_step_tpa_kg / 8000.0))
             rit_kg = round(per_step_tpa_kg / rit_count, 2)
-            for _ in range(rit_count):
-                record_entry("TPA-BENOWO", "jembatan_timbang", "residu", rit_kg, device_id="WB-TPA-01", sim_date_override=today_iso)
+            with db_lock():
+                conn = get_conn()
+                try:
+                    real_tpa_today = has_real_entries(conn, today_iso, tpa_only=True)
+                finally:
+                    conn.close()
+            if not real_tpa_today:
+                for _ in range(rit_count):
+                    record_entry("TPA-BENOWO", "jembatan_timbang", "residu", rit_kg, device_id="WB-TPA-01", sim_date_override=today_iso, synthetic=True)
 
             # Sebar hulu ke 9 TPS3R dan sebagian TPS
             cat_props = [("organik", 0.60), ("anorganik", 0.20), ("residu", 0.20)]
@@ -214,20 +251,22 @@ def _run_replay_worker(scenario: str, speed: float) -> None:
             for sid in tps3r_ids:
                 # 1 entri per TPS3R per langkah agar tidak membanjiri DB
                 cat, _ = cat_props[(step + int(sid[-2:])) % 3]
-                record_entry(sid, "simulator", cat, round(tps3r_each, 2), device_id=f"SS-{sid}", sim_date_override=today_iso)
+                for part in _split_kg(tps3r_each, "TPS3R"):
+                    record_entry(sid, "simulator", cat, part, device_id=f"SS-{sid}", sim_date_override=today_iso, synthetic=True)
 
             tps_subset = tps_ids[(step - 1) % len(tps_ids) : ((step - 1) % len(tps_ids)) + 3] or tps_ids[:3]
             tps_each = (per_step_hulu_kg * 0.35) / len(tps_subset)
             for sid in tps_subset:
                 cat, _ = cat_props[step % 3]
-                record_entry(sid, "simulator", cat, round(tps_each, 2), sim_date_override=today_iso)
+                for part in _split_kg(tps_each, "TPS"):
+                    record_entry(sid, "simulator", cat, part, sim_date_override=today_iso, synthetic=True)
 
             with db_lock():
                 conn = get_conn()
                 try:
                     conn.execute(
                         "UPDATE settings SET value = ? WHERE key = 'day_progress'",
-                        (str(progress),),
+                        ("1" if real_tpa_today else str(progress),),
                     )
                     conn.commit()
                 finally:
@@ -238,24 +277,146 @@ def _run_replay_worker(scenario: str, speed: float) -> None:
             with _sim_lock:
                 _sim_state.update({"phase": f"hari_ini ({int(progress*100)}%)", "step": 30 + step})
 
-            time.sleep(min(6.0, 6.0 / spd))
+            stop.wait(min(6.0, 6.0 / spd))
 
     finally:
         with _sim_lock:
             _sim_state.update({"running": False, "phase": "selesai"})
 
 
-@app.get("/api/summary")
+@app.get("/api/summary", dependencies=LOGGED_IN)
 def api_summary():
     return get_summary()
 
 
-@app.get("/api/daily")
+@app.get("/api/daily", dependencies=LOGGED_IN)
 def api_daily(days: int = 30):
     return {"days": days, "items": daily_series(days)}
 
 
-@app.get("/api/entries")
+@app.get("/api/insights", dependencies=LOGGED_IN)
+def api_insights():
+    """Ringkasan 12 bulan, titik teraktif, kategori, dan petugas untuk dasbor."""
+    ok = "e.status IN ('valid', 'ditandai')"
+    with db_lock():
+        conn = get_conn()
+        try:
+            def query(sql, *args):
+                return [dict(r) for r in conn.execute(sql, args).fetchall()]
+
+            settings = get_settings_dict(conn)
+            capacity = float(settings.get("capacity_ton", 1000))
+            today = date.fromisoformat(settings["sim_date"])
+            today_iso = today.isoformat()
+            ago = lambda days: (today - timedelta(days=days)).isoformat()
+            # Hari yang belum selesai tidak ikut rata-rata.
+            last_day = today_iso if float(settings.get("day_progress", 0)) >= 1 else ago(1)
+            tpa_daily = (
+                "SELECT e.sim_date AS day, SUM(e.weight_kg) / 1000.0 AS ton FROM entries e"
+                f" WHERE e.site_id = 'TPA-BENOWO' AND {ok} AND e.sim_date >= ? AND e.sim_date <= ? GROUP BY e.sim_date"
+            )
+
+            months = query(
+                "SELECT substr(day, 1, 7) AS month, ROUND(AVG(ton), 2) AS avg_ton, ROUND(SUM(ton), 2) AS total_ton,"
+                f" COUNT(*) AS days, SUM(ton > ?) AS over_days FROM ({tpa_daily}) GROUP BY month ORDER BY month DESC LIMIT 12",
+                capacity, ago(365), last_day,
+            )[::-1]
+
+            def average(start, end):
+                row = conn.execute(f"SELECT AVG(ton) FROM ({tpa_daily})", (start, end)).fetchone()
+                return round(row[0] or 0.0, 2)
+
+            compare = {"last30_avg_ton": average(ago(30), ago(1)), "prev30_avg_ton": average(ago(60), ago(31))}
+            sites = query(
+                "SELECT s.name, ROUND(SUM(e.weight_kg) / 1000.0, 2) AS ton FROM entries e JOIN sites s ON s.id = e.site_id"
+                f" WHERE s.type != 'TPA' AND {ok} AND e.sim_date > ? AND e.sim_date <= ? GROUP BY s.id ORDER BY ton DESC LIMIT 5",
+                ago(30), today_iso,
+            )
+            by_category = {
+                r["category"]: r["ton"]
+                for r in query(
+                    "SELECT e.category, ROUND(SUM(e.weight_kg) / 1000.0, 2) AS ton FROM entries e JOIN sites s ON s.id = e.site_id"
+                    f" WHERE s.type != 'TPA' AND {ok} AND e.sim_date > ? AND e.sim_date <= ? GROUP BY e.category",
+                    ago(30), today_iso,
+                )
+            }
+            officers = query(
+                "SELECT o.name, o.shift, s.name AS site_name, COUNT(e.id) AS entries,"
+                " ROUND(COALESCE(SUM(e.weight_kg), 0) / 1000.0, 2) AS ton"
+                " FROM officers o LEFT JOIN sites s ON s.id = o.site_id"
+                f" LEFT JOIN entries e ON e.officer = o.name AND e.sim_date > ? AND e.sim_date <= ? AND {ok}"
+                " GROUP BY o.id ORDER BY ton DESC",
+                ago(30), today_iso,
+            )
+            # Foto petugas: akun dengan nama yang sama (tanpa membedakan huruf besar/kecil).
+            photos = {
+                r["name"].strip().casefold(): r["photo"]
+                for r in query("SELECT name, photo FROM users WHERE photo IS NOT NULL ORDER BY id DESC")
+            }
+            for officer in officers:
+                officer["photo"] = _photo_url(photos.get(officer["name"].strip().casefold()))
+            return {
+                "months": months,
+                "sites": sites,
+                "officers": officers,
+                "capacity_ton": capacity,
+                "compare": compare,
+                "categories30": [
+                    {"category": c, "ton": by_category.get(c, 0.0)} for c in ("organik", "anorganik", "residu")
+                ],
+            }
+        finally:
+            conn.close()
+
+
+PROFILE_MAX_BYTES = 2 * 1024 * 1024
+ENTRY_PHOTO_MAX_BYTES = 8 * 1024 * 1024
+
+
+def _photo_url(filename: Optional[str]) -> Optional[str]:
+    return f"/uploads/{filename}" if filename and (UPLOAD_DIR / filename).exists() else None
+
+
+def _stored_photo(user_id: int) -> Optional[str]:
+    with db_lock():
+        conn = get_conn()
+        try:
+            row = conn.execute("SELECT photo FROM users WHERE id = ?", (user_id,)).fetchone()
+            return row["photo"] if row else None
+        finally:
+            conn.close()
+
+
+@app.get("/api/profile")
+def api_profile(user: dict = Depends(require_user)):
+    return {"photo": _photo_url(_stored_photo(user["id"]))}
+
+
+@app.post("/api/profile/photo")
+async def api_profile_photo(photo: UploadFile = File(...), user: dict = Depends(require_user)):
+    content = await photo.read(PROFILE_MAX_BYTES + 1)
+    if len(content) > PROFILE_MAX_BYTES:
+        raise HTTPException(413, "Foto maksimal 2 MB.")
+    ext = _image_ext(content)
+    if ext not in ("jpg", "png", "webp"):
+        raise HTTPException(415, "Gunakan foto JPG, PNG, atau WebP.")
+    # Nama acak: foto di /uploads tidak boleh bisa ditebak dari nomor akun.
+    filename = f"{secrets.token_hex(16)}.{ext}"
+    (UPLOAD_DIR / filename).write_bytes(content)
+    old = _stored_photo(user["id"])
+    with db_lock():
+        conn = get_conn()
+        try:
+            conn.execute("UPDATE users SET photo = ? WHERE id = ?", (filename, user["id"]))
+            conn.commit()
+        finally:
+            conn.close()
+    if old:
+        (UPLOAD_DIR / old).unlink(missing_ok=True)
+    return {"photo": _photo_url(filename)}
+
+
+@app.get("/api/entries", dependencies=LOGGED_IN)
 def api_entries(limit: int = 50):
     with db_lock():
         conn = get_conn()
@@ -274,7 +435,7 @@ def api_entries(limit: int = 50):
             conn.close()
 
 
-@app.get("/api/sites")
+@app.get("/api/sites", dependencies=LOGGED_IN)
 def api_sites():
     with db_lock():
         conn = get_conn()
@@ -285,7 +446,7 @@ def api_sites():
             conn.close()
 
 
-@app.get("/api/alerts")
+@app.get("/api/alerts", dependencies=LOGGED_IN)
 def api_alerts():
     with db_lock():
         conn = get_conn()
@@ -296,7 +457,7 @@ def api_alerts():
             conn.close()
 
 
-@app.get("/api/devices")
+@app.get("/api/devices", dependencies=LOGGED_IN)
 def api_devices():
     now = datetime.now(timezone.utc)
     with db_lock():
@@ -327,17 +488,17 @@ def api_devices():
             conn.close()
 
 
-@app.get("/api/reconciliation")
+@app.get("/api/reconciliation", dependencies=LOGGED_IN)
 def api_reconciliation(days: int = 30):
     return get_reconciliation(days)
 
 
-@app.get("/api/whatif")
+@app.get("/api/whatif", dependencies=LOGGED_IN)
 def api_whatif(pct: float = 0.0):
     return compute_what_if(pct)
 
 
-@app.get("/api/settings")
+@app.get("/api/settings", dependencies=LOGGED_IN)
 def api_get_settings():
     with db_lock():
         conn = get_conn()
@@ -356,7 +517,7 @@ def api_get_settings():
 
 
 @app.put("/api/settings")
-def api_put_settings(body: SettingsUpdate):
+def api_put_settings(body: SettingsUpdate, user: dict = Depends(require_admin)):
     with db_lock():
         conn = get_conn()
         try:
@@ -375,6 +536,8 @@ def api_put_settings(body: SettingsUpdate):
                     "UPDATE settings SET value = ? WHERE key = 'recon_tolerance_pct'",
                     (str(body.recon_tolerance_pct),),
                 )
+            changed = ", ".join(f"{k}={v}" for k, v in body.__dict__.items() if v is not None)
+            audit(conn, user["name"], "ubah pengaturan", changed)
             conn.commit()
         finally:
             conn.close()
@@ -387,11 +550,14 @@ async def api_create_entry(
     category: str = Form(...),
     weight_kg: float = Form(...),
     photo: Optional[UploadFile] = File(None),
+    user: dict = Depends(require_user),
 ):
     if photo is None or not photo.filename:
         raise HTTPException(status_code=400, detail="Foto bukti wajib diunggah.")
 
-    content = await photo.read()
+    content = await photo.read(ENTRY_PHOTO_MAX_BYTES + 1)
+    if len(content) > ENTRY_PHOTO_MAX_BYTES:
+        raise HTTPException(status_code=413, detail="Foto bukti maksimal 8 MB.")
     if len(content) == 0:
         raise HTTPException(status_code=400, detail="Foto bukti wajib berisi gambar yang valid.")
 
@@ -399,21 +565,21 @@ async def api_create_entry(
     if cat not in ("organik", "anorganik", "residu"):
         raise HTTPException(status_code=400, detail="Kategori harus organik, anorganik, atau residu.")
 
-    ext = Path(photo.filename).suffix or ".jpg"
-    fname = f"{uuid.uuid4().hex}{ext}"
-    fpath = UPLOAD_DIR / fname
-    fpath.write_bytes(content)
-
-    # Pastikan progress minimal 1.0 bila diinput manual di luar replay agar metrik tetap terhitung
     with db_lock():
         conn = get_conn()
         try:
-            s = get_settings_dict(conn)
-            if float(s.get("day_progress", 0)) == 0.0:
-                conn.execute("UPDATE settings SET value = '1' WHERE key = 'day_progress'")
-                conn.commit()
+            site = conn.execute("SELECT type FROM sites WHERE id = ?", (site_id,)).fetchone()
         finally:
             conn.close()
+    if site and site["type"] == "TPA":
+        raise HTTPException(status_code=400, detail="Input manual hanya untuk TPS dan TPS3R.")
+
+    ext = _image_ext(content)
+    if ext is None:
+        raise HTTPException(status_code=415, detail="Foto harus berformat JPG, PNG, WEBP, atau HEIC.")
+    fname = f"{uuid.uuid4().hex}.{ext}"
+    fpath = UPLOAD_DIR / fname
+    fpath.write_bytes(content)
 
     entry = record_entry(
         site_id=site_id,
@@ -421,6 +587,7 @@ async def api_create_entry(
         category=cat,
         weight_kg=weight_kg,
         photo_path=f"/uploads/{fname}",
+        officer=user["name"] if user["role"] == "petugas" else None,
     )
     evaluate_alerts()
     return entry
@@ -470,50 +637,56 @@ def api_ingest(payload: IngestPayload):
 
 
 def _stop_active_replay() -> None:
+    """Hentikan replay dan tunggu sampai thread benar-benar selesai. Panggil di bawah _sim_control."""
     global _sim_thread
     _sim_stop.set()
-    if _sim_thread is not None and _sim_thread.is_alive():
-        _sim_thread.join(timeout=3.0)
+    if _sim_thread is not None:
+        _sim_thread.join()
     _sim_thread = None
 
 
-@app.post("/api/sim/replay")
+@app.post("/api/sim/replay", dependencies=ADMIN_ONLY)
 def api_sim_replay(req: ReplayRequest):
-    global _sim_thread
+    global _sim_thread, _sim_stop
     scenario = req.scenario.lower().strip()
     if scenario not in ("normal", "waspada", "kritis"):
         raise HTTPException(status_code=400, detail="Skenario harus normal, waspada, atau kritis.")
 
-    _stop_active_replay()
-    _sim_stop.clear()
-
-    t = threading.Thread(
-        target=_run_replay_worker,
-        args=(scenario, req.speed),
-        daemon=True,
-        name="sigap-replay",
-    )
-    _sim_thread = t
-    t.start()
+    with _sim_control:
+        _stop_active_replay()
+        _sim_stop = threading.Event()
+        with _sim_lock:
+            _sim_state.update(
+                {"running": True, "scenario": scenario, "phase": "persiapan", "step": 0, "total_steps": 40}
+            )
+        _sim_thread = threading.Thread(
+            target=_run_replay_worker,
+            args=(scenario, req.speed, _sim_stop),
+            daemon=True,
+            name="sigap-replay",
+        )
+        _sim_thread.start()
     return {"started": True, "scenario": scenario, "speed": req.speed}
 
 
-@app.post("/api/sim/reset")
+@app.post("/api/sim/reset", dependencies=ADMIN_ONLY)
 def api_sim_reset():
-    _stop_active_replay()
-    with db_lock():
-        conn = get_conn()
-        try:
-            _clear_synthetic_data(conn)
-            conn.commit()
-        finally:
-            conn.close()
-    with _sim_lock:
-        _sim_state.update({"running": False, "scenario": None, "phase": "reset", "step": 0, "total_steps": 0})
+    with _sim_control:
+        _stop_active_replay()
+        with db_lock():
+            conn = get_conn()
+            try:
+                _clear_synthetic_data(conn)
+                conn.commit()
+            finally:
+                conn.close()
+        evaluate_alerts()  # peringatan dari data asli hari ini muncul kembali
+        with _sim_lock:
+            _sim_state.update({"running": False, "scenario": None, "phase": "reset", "step": 0, "total_steps": 0})
     return {"reset": True}
 
 
-@app.get("/api/sim/status")
+@app.get("/api/sim/status", dependencies=LOGGED_IN)
 def api_sim_status():
     with _sim_lock:
         return dict(_sim_state)
@@ -523,8 +696,13 @@ def api_sim_status():
 def api_sipsn_export(
     date: Optional[str] = None,
     x_api_token: Optional[str] = Header(None, alias="X-API-Token"),
+    sigap_session: Optional[str] = Cookie(None),
 ):
-    if x_api_token != "demo-sipsn-token":
+    user = user_from_token(sigap_session)
+    is_admin = bool(user and user["role"] == "admin")
+    # Sistem eksternal memakai token; admin yang sudah masuk tidak perlu token.
+    expected = os.environ.get("SIGAP_SIPSN_TOKEN", "")
+    if not is_admin and (not expected or x_api_token != expected):
         raise HTTPException(status_code=401, detail="Token otorisasi X-API-Token tidak valid.")
 
     with db_lock():
