@@ -2,10 +2,17 @@
 .commandcode/
 
 # Python cache & virtualenv
+**/__pycache__/
 __pycache__/
 *.py[cod]
 .venv/
 venv/
+
+# Node & Remotion build/dependencies
+node_modules/
+demo-video/node_modules/
+demo-video/out/
+demo-video/.remotion/
 
 # Database runtime & upload uji coba
 prototype/backend/sigap.db
@@ -18,3 +25,10 @@ prototype/backend/uploads/*
 .env
 .DS_Store
 Thumbs.db
+
+# Bahan referensi desain, foto mentah & berkas kerja asisten
+reference/
+foto/
+.agents/
+.claude/
+.playwright-mcp/
