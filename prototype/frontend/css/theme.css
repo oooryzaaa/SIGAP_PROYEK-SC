@@ -1,0 +1,92 @@
+/* SIGAP: satu tema untuk semua halaman. Acuan: kertas berlapis hijau, kartu putih membulat. */
+:root {
+  --bg-a: #addf80;
+  --bg-b: #7edc78;
+  --paper: #ffffff;
+  --mist: #f3f7f0;
+  --ink: #3b3f44;
+  --muted: #7a828a;
+  --line: #e6ece2;
+  --lime: #96d435;
+  --lime-soft: #e4f5c4;
+  --leaf: #5fae20;
+  --leaf-dark: #3d7d18;
+  --deep: #1b6b36;
+  --night: #0f4a3b;
+  --sun: #ffd93b;
+  --warn: #f2a51a;
+  --bad: #e4572e;
+  --r-xl: 34px;
+  --r-lg: 26px;
+  --r-md: 18px;
+  --shadow: 0 30px 60px -28px rgba(32, 92, 30, 0.38);
+  --shadow-sm: 0 10px 26px -16px rgba(32, 92, 30, 0.35);
+  --font: "Outfit", "Century Gothic", "Avenir Next", sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: var(--font);
+  color: var(--ink);
+  background: linear-gradient(115deg, var(--bg-a), var(--bg-b)) fixed;
+  min-height: 100vh;
+  line-height: 1.5;
+}
+img, svg, canvas { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; }
+h1, h2, h3 { line-height: 1.1; letter-spacing: -0.02em; }
+:focus-visible { outline: 3px solid var(--deep); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 0 24px; border-radius: 999px;
+  background: var(--lime); color: #173b0c; font-weight: 600;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+.btn:hover { transform: translateY(-2px); box-shadow: 0 12px 20px -12px rgba(61, 125, 24, 0.8); }
+.btn:disabled { opacity: 0.55; cursor: progress; transform: none; }
+.btn.dark { background: var(--night); color: #fff; }
+.btn.ghost { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); }
+
+.chip {
+  min-height: 38px; padding: 0 16px; border-radius: 999px; background: var(--paper);
+  box-shadow: inset 0 0 0 1.5px var(--line); font-size: 0.92rem; white-space: nowrap;
+}
+.chip.on, .chip[aria-pressed="true"] { background: var(--night); color: #fff; box-shadow: none; }
+
+.field { display: grid; gap: 6px; font-size: 0.9rem; font-weight: 500; }
+.field input, .field select {
+  width: 100%; min-height: 50px; padding: 0 20px; border: 2px solid transparent;
+  border-radius: 999px; background: var(--mist);
+}
+.field input:focus, .field select:focus { border-color: var(--leaf); background: #fff; outline: none; }
+
+.brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.25rem; color: var(--deep); }
+.brand img { width: 40px; height: 40px; }
+
+.toast {
+  position: fixed; left: 50%; bottom: 24px; z-index: 90; transform: translate(-50%, 160%);
+  max-width: min(92vw, 460px); padding: 14px 22px; border-radius: 999px;
+  background: var(--night); color: #fff; box-shadow: var(--shadow); opacity: 0;
+  transition: transform 0.3s ease, opacity 0.3s ease; pointer-events: none;
+}
+.toast.show { transform: translate(-50%, 0); opacity: 1; }
+.toast.bad { background: #a73a1b; }
+
+/* Adegan kertas berlapis (dibuat oleh js/scene.js) */
+.scene { width: 100%; height: auto; overflow: visible; }
+.scene [data-depth] { transition: transform 0.18s ease-out; will-change: transform; }
+.scene .blade { transform-box: fill-box; transform-origin: center; animation: spin 7s linear infinite; }
+.scene .bird { animation: glide 5s ease-in-out infinite alternate; }
+.scene .cloud { animation: drift 9s ease-in-out infinite alternate; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes glide { to { transform: translate(14px, -10px); } }
+@keyframes drift { to { transform: translateX(20px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

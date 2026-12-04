@@ -1,0 +1,31 @@
+body { display: grid; place-items: center; padding: clamp(10px, 3vw, 40px); }
+.shell {
+  position: relative; width: min(1080px, 100%); min-height: min(680px, calc(100vh - 40px));
+  border-radius: var(--r-xl); overflow: hidden; box-shadow: var(--shadow); background: #13675a;
+}
+.art { position: absolute; inset: 0 0 0 34%; }
+.art svg { width: 100%; height: 100%; }
+.art-title { position: absolute; right: 44px; bottom: 38px; color: #fff; text-align: right; text-shadow: 0 4px 18px rgba(0, 30, 15, 0.7); }
+.art-title b { display: block; font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1; font-weight: 800; }
+.art-title span { font-size: 1.15rem; font-weight: 300; }
+
+/* Panel kertas dengan tepi sobek */
+.panel { position: absolute; inset: 0 auto 0 0; width: 52%; filter: drop-shadow(10px 0 14px rgba(0, 40, 20, 0.35)); }
+.torn { position: absolute; inset: 0; background: #fff; }
+.form-wrap { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 22px; padding: 36px 20% 36px 12%; }
+h1 { font-size: 2.4rem; font-weight: 800; color: var(--night); }
+form { display: grid; gap: 14px; }
+.pass { position: relative; }
+.pass input { padding-right: 86px; }
+.pass button { position: absolute; right: 8px; bottom: 7px; height: 36px; padding: 0 14px; border-radius: 99px; font-size: 0.8rem; color: var(--leaf-dark); font-weight: 600; }
+.error { min-height: 1.4em; color: #b23a1b; font-size: 0.9rem; }
+.switch { color: var(--muted); font-size: 0.94rem; }
+.switch a { color: var(--leaf-dark); font-weight: 600; text-decoration: underline; }
+
+@media (max-width: 780px) {
+  .shell { display: flex; flex-direction: column; background: #fff; min-height: 0; }
+  .art { position: relative; inset: auto; height: 230px; }
+  .art-title { right: 20px; bottom: 44px; }
+  .panel { position: relative; inset: auto; width: 100%; margin-top: -30px; filter: drop-shadow(0 -8px 10px rgba(0, 40, 20, 0.3)); }
+  .form-wrap { padding: 52px 24px 30px; }
+}

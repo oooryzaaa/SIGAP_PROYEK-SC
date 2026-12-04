@@ -1,662 +1,316 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIGAP Sampah — Dasbor DLH Kota Surabaya (Kelompok 7 TI ITS)</title>
-  <link rel="stylesheet" href="/style.css?v=3" />
-  <script src="/vendor/chart.umd.min.js"></script>
-  <script src="/vendor/three.min.js"></script>
+  <meta charset="utf-8">
+  <script src="/js/loader.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SIGAP Sampah | Sampah terpantau, Surabaya lega</title>
+  <meta name="description" content="Pemantauan tonase sampah dan peringatan dini kapasitas TPA Benowo, Surabaya.">
+  <link rel="icon" href="/assets/icon-64.png">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/theme.css">
+  <link rel="stylesheet" href="/css/landing.css">
 </head>
 <body>
-  <div class="app-shell">
-    <!-- SIDEBAR NAVIGASI -->
-    <aside id="sidebar" class="sidebar">
-      <div class="sidebar-top">
-        <div class="brand-box">
-          <div class="brand-logo" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M3 6h18"/>
-              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
-              <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-              <path d="M12 11v6"/>
-              <path d="M9 14h6"/>
-            </svg>
-          </div>
-          <div>
-            <div class="brand-title">SIGAP Sampah</div>
-            <div class="brand-sub">DLH Kota Surabaya • TPA Benowo</div>
-          </div>
-        </div>
-
-        <div class="nav-section-label">Pemantauan &amp; Analisis</div>
-        <nav class="nav-list">
-          <button class="tab-btn active" data-tab="ringkasan" data-title="Ringkasan Eksekutif">
-            <span class="tab-btn-inner">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-              Ringkasan Eksekutif
-            </span>
-          </button>
-          <button class="tab-btn" data-tab="perangkat" data-title="Perangkat IoT &amp; Smart Scale">
-            <span class="tab-btn-inner">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>
-              Perangkat IoT
-            </span>
-            <span id="badge-iot-online" class="nav-badge">0/9</span>
-          </button>
-          <button class="tab-btn" data-tab="mockup3d" data-title="Mockup 3D Smart Scale IoT">
-            <span class="tab-btn-inner">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
-              Mockup 3D IoT
-            </span>
-            <span class="nav-badge" style="background:rgba(56,211,136,0.28);color:#fff;">3D</span>
-          </button>
-          <button class="tab-btn" data-tab="rekonsiliasi" data-title="Rekonsiliasi Hulu–Hilir">
-            <span class="tab-btn-inner">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M21 3l-7 7"/><path d="M3 3l7 7"/><path d="M12 10v11"/></svg>
-              Rekonsiliasi
-            </span>
-            <span id="badge-recon-anom" class="nav-badge">0</span>
-          </button>
-          <button class="tab-btn" data-tab="whatif" data-title="Simulasi Skenario What-If">
-            <span class="tab-btn-inner">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-6"/></svg>
-              Simulasi What-If
-            </span>
-          </button>
-          <button class="tab-btn" data-tab="admin" data-title="Admin, Ambang &amp; SIPSN">
-            <span class="tab-btn-inner">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-              Admin &amp; Ambang
-            </span>
-          </button>
-          <button class="tab-btn" data-tab="mockup" data-title="Kepatuhan, KPI &amp; Pengaduan">
-            <span class="tab-btn-inner">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-              Kepatuhan &amp; KPI
-            </span>
-          </button>
-          <button class="tab-btn" data-tab="tim" data-title="Profil Proyek &amp; Kelompok 7">
-            <span class="tab-btn-inner">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-              Profil &amp; Tim
-            </span>
-          </button>
-        </nav>
-
-        <div class="nav-section-label" style="margin-top:10px;">Akses Cepat</div>
-        <div class="quick-links">
-          <a class="quick-link" href="/pwa.html" target="_blank" rel="noopener">
-            <span>PWA Petugas TPS</span>
-            <span>↗</span>
-          </a>
-          <a class="quick-link wokwi" href="https://wokwi.com/projects/482322268047801345" target="_blank" rel="noopener">
-            <span>Wokwi SIGAP_KEL7</span>
-            <span>↗</span>
-          </a>
-        </div>
-      </div>
-
-      <!-- KARTU IDENTITAS KELOMPOK 7 -->
-      <div class="sidebar-footer">
-        <div class="group-card">
-          <div class="group-card-title">
-            <span>Kelompok 7</span>
-            <span>Smart City</span>
-          </div>
-          <div class="group-member"><span>Oryza Qiara R. (A)</span><span>5027241084</span></div>
-          <div class="group-member"><span>Arya Bisma P. R. (C)</span><span>5027241036</span></div>
-          <div class="group-member"><span>Fika Arka N. (C)</span><span>5027241071</span></div>
-          <div class="group-inst">
-            Departemen Teknologi Informasi<br/>
-            FTEIC — Institut Teknologi Sepuluh Nopember (2026)
-          </div>
-        </div>
-      </div>
-    </aside>
-
-    <!-- AREA KONTEN UTAMA -->
-    <div class="main-area">
-      <header class="topbar">
-        <div class="topbar-left">
-          <button id="mobile-menu-btn" class="mobile-menu-btn" type="button" aria-label="Buka menu">☰</button>
-          <div>
-            <h1 id="topbar-page-title">Ringkasan Eksekutif</h1>
-            <div class="topbar-sub">Pemantauan Tonase Hulu–Hilir &amp; Peringatan Dini Kapasitas TPA Benowo</div>
-          </div>
-        </div>
-        <div class="topbar-right">
-          <span class="chip chip-synth">Data Sintetis — Prototipe PoC</span>
-          <span id="sim-status-pill" class="chip">Siap</span>
-          <span id="topbar-status-chip" class="chip chip-status NORMAL">Status: NORMAL</span>
-          <span id="last-updated-chip" class="chip tabular">Update: --:--:--</span>
-        </div>
-      </header>
-
-      <div id="kritis-banner" class="alert-banner hidden">
-        <span>⚠ PERINGATAN KRITIS: Proyeksi residu tertimbun TPA Benowo melampaui ambang batas DLH! Segera lakukan tindakan mitigasi.</span>
-      </div>
-
-      <main class="container">
-        <!-- TAB 1: RINGKASAN EKSEKUTIF -->
-        <section id="tab-ringkasan" class="tab-panel active">
-          <div class="demo-bar">
-            <div class="demo-bar-row">
-              <div>
-                <strong>Kontrol Simulator Replay 30 Hari (Data Terkalibrasi 2025):</strong>
-                <span id="sim-phase-text" class="card-sub">Pilih skenario untuk memutar riwayat 30 hari &amp; progres hari berjalan.</span>
-              </div>
-              <div class="btn-group">
-                <button class="btn-green" onclick="startReplay('normal')">Replay Normal</button>
-                <button class="btn-yellow" onclick="startReplay('waspada')">Replay Waspada</button>
-                <button class="btn-red" onclick="startReplay('kritis')">Replay Kritis</button>
-                <button onclick="resetSim()">Reset</button>
-              </div>
-            </div>
-            <div class="progress-track">
-              <div id="sim-progress-fill" class="progress-fill"></div>
-            </div>
-          </div>
-
-          <div class="kpi-grid">
-            <div class="card kpi-card">
-              <div class="card-label">Masuk TPA Hari Ini</div>
-              <div id="kpi-masuk" class="card-value">0,00 ton</div>
-              <div id="kpi-progress" class="card-sub">Progres hari: 0%</div>
-            </div>
-            <div class="card kpi-card accent-blue">
-              <div class="card-label">Proyeksi Akhir Hari</div>
-              <div id="kpi-proyeksi" class="card-value">mengumpulkan data</div>
-              <div id="kpi-kapasitas" class="card-sub">Kapasitas gasifikasi: 1.000 ton/hari</div>
-            </div>
-            <div class="card kpi-card accent-yellow">
-              <div class="card-label">Rata-rata 30 Hari</div>
-              <div id="kpi-rata2" class="card-value">1.623,95 ton</div>
-              <div class="card-sub">Ambang dinamis level WASPADA</div>
-            </div>
-            <div class="card kpi-card accent-orange">
-              <div class="card-label">Proyeksi Residu Tertimbun</div>
-              <div id="kpi-residu" class="card-value">-</div>
-              <div id="kpi-kritis-thresh" class="card-sub">Ambang KRITIS: 700 ton/hari</div>
-            </div>
-            <div id="kpi-status-card" class="card kpi-card status-card NORMAL">
-              <div class="card-label">Status Peringatan Dini</div>
-              <div id="kpi-status" class="card-value">NORMAL</div>
-              <div id="kpi-obs" class="card-sub">Mode pengamatan: Nonaktif</div>
-            </div>
-          </div>
-
-          <div class="charts-grid">
-            <div class="card">
-              <h3>Tren Tonase Masuk TPA Benowo (30 Hari Terakhir + Hari Berjalan)</h3>
-              <div class="chart-box"><canvas id="chart-daily"></canvas></div>
-            </div>
-            <div class="card">
-              <h3>Komposisi Sampah Hulu</h3>
-              <div class="chart-box"><canvas id="chart-category"></canvas></div>
-              <div class="card-sub" style="text-align:center;margin-top:6px;">Organik ±60% (termasuk sisa makanan 55,5%)</div>
-            </div>
-          </div>
-
-          <div class="card" style="margin-bottom: 18px;">
-            <h3>Residu Tertimbun Harian (Selisih di Atas Kapasitas Olah Gasifikasi 1.000 Ton/Hari)</h3>
-            <div class="chart-box" style="height: 220px;"><canvas id="chart-residu"></canvas></div>
-          </div>
-
-          <div class="two-col">
-            <div class="card">
-              <div class="card-head">
-                <h3>Entri Tonase Terbaru</h3>
-                <div class="filter-bar" id="entry-filter-bar">
-                  <button type="button" class="filter-chip active" data-source="all">Semua</button>
-                  <button type="button" class="filter-chip" data-source="sensor">Sensor IoT</button>
-                  <button type="button" class="filter-chip" data-source="manual">Manual PWA</button>
-                  <button type="button" class="filter-chip" data-source="jembatan_timbang">TPA</button>
-                  <button type="button" class="filter-chip" data-source="simulator">Simulator</button>
-                </div>
-              </div>
-              <div style="overflow-x:auto;">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Lokasi</th>
-                      <th>Sumber</th>
-                      <th>Kategori</th>
-                      <th>Bobot (kg)</th>
-                      <th>Validasi</th>
-                    </tr>
-                  </thead>
-                  <tbody id="entries-tbody"></tbody>
-                </table>
-              </div>
-            </div>
-
-            <div class="card" style="padding:0;overflow:hidden;">
-              <div class="tg-shell" style="border:none;">
-                <div class="tg-header">
-                  <span>🤖 SIGAP Sampah Bot — Pratinjau Telegram DLH</span>
-                  <span style="font-size:0.74rem;opacity:0.85;">Live Feed</span>
-                </div>
-                <div id="tg-feed" class="tg-panel">
-                  <div class="card-sub">Belum ada peringatan aktif.</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- TAB 2: PERANGKAT IoT -->
-        <section id="tab-perangkat" class="tab-panel">
-          <div class="wokwi-hero">
-            <div>
-              <h3>Smart Scale Virtual: <code>SS-TPS3R-01</code> (ESP32 + HX711 + Load Cell 5 kg)</h3>
-              <div class="wokwi-meta">
-                Status: <strong id="wokwi-live-status">Offline</strong> &bull;
-                Broker: <code>broker.hivemq.com:1883</code> &bull;
-                Topik: <code>sigap-kel7-its/tps3r/TPS3R-01/#</code> &bull;
-                Skala PoC: <code>1 kg = 100 kg TPS3R</code>
-              </div>
-            </div>
-            <a class="btn btn-green" href="https://wokwi.com/projects/482322268047801345" target="_blank" rel="noopener">
-              Buka Simulator Wokwi SIGAP_KEL7 ↗
-            </a>
-          </div>
-
-          <div class="kpi-grid">
-            <div class="card kpi-card">
-              <div class="card-label">Total Smart Scale TPS3R</div>
-              <div id="iot-total" class="card-value">9 unit</div>
-              <div class="card-sub">1 Wokwi nyata-emulasi + 8 simulator</div>
-            </div>
-            <div class="card kpi-card accent-blue">
-              <div class="card-label">Perangkat Online (&lt;45 dtk)</div>
-              <div id="iot-online" class="card-value">0 unit</div>
-              <div class="card-sub">Dipantau via heartbeat MQTT</div>
-            </div>
-            <div class="card kpi-card accent-orange">
-              <div class="card-label">Total Antrean Buffer Lokal</div>
-              <div id="iot-buffered" class="card-value">0 entri</div>
-              <div class="card-sub">Ring buffer RAM saat koneksi putus</div>
-            </div>
-          </div>
-
-          <div class="card" style="margin-bottom: 18px;">
-            <h3>Daftar Perangkat Smart Scale TPS3R</h3>
-            <div style="overflow-x:auto;">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Device ID</th>
-                    <th>Lokasi</th>
-                    <th>Status</th>
-                    <th>Heartbeat Terakhir</th>
-                    <th>RSSI (dBm)</th>
-                    <th>Buffer</th>
-                  </tr>
-                </thead>
-                <tbody id="devices-tbody"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="card">
-            <h3>Feed Live Entri Sensor IoT (<code>source = sensor</code>)</h3>
-            <div style="overflow-x:auto;">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Waktu (UTC)</th>
-                    <th>Device ID</th>
-                    <th>Lokasi</th>
-                    <th>Kategori</th>
-                    <th>Bobot (kg)</th>
-                    <th>Validasi</th>
-                  </tr>
-                </thead>
-                <tbody id="sensor-tbody"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- TAB 2B: MOCKUP 3D SMART SCALE IoT -->
-        <section id="tab-mockup3d" class="tab-panel">
-          <div class="mockup3d-layout">
-            <div id="viewport-3d-wrap" class="viewport-3d-wrap">
-              <div id="viewport-3d" class="viewport-3d-canvas"></div>
-              <div id="labels-3d" class="callout-layer"></div>
-              <div class="viewport-hud-top">
-                <span class="hud-pill">Model 3D Parametrik &bull; Smart Scale TPS3R (<code>SS-TPS3R-01</code>)</span>
-                <span class="hud-pill">Drag: Putar 360&deg; &bull; Scroll: Zoom</span>
-              </div>
-              <div class="viewport-hud-bot">
-                <span>SIGAP Sampah &bull; Kelompok 7 TI FTEIC ITS (2026)</span>
-                <div class="btn-group">
-                  <button type="button" class="btn-green" onclick="Sigap3D.downloadPng()">Unduh PNG</button>
-                  <button type="button" class="btn-blue" onclick="Sigap3D.toggleFullscreen()">Layar Penuh</button>
-                </div>
-              </div>
-            </div>
-
-            <div class="mockup3d-controls">
-              <div class="card">
-                <h3>Sudut Kamera</h3>
-                <div class="preset-grid">
-                  <button type="button" onclick="Sigap3D.setPreset('iso')">Isometrik</button>
-                  <button type="button" onclick="Sigap3D.setPreset('box')">Close-Up Box IoT</button>
-                  <button type="button" onclick="Sigap3D.setPreset('side')">Tampak Samping</button>
-                  <button type="button" onclick="Sigap3D.setPreset('top')">Tampak Atas</button>
-                </div>
-              </div>
-
-              <div class="card">
-                <h3>Mode Tampilan &amp; Bedah Komponen</h3>
-                <label class="ctrl-check">
-                  <input type="checkbox" onchange="Sigap3D.setExploded(this.checked)" />
-                  <span><strong>Exploded View</strong> (buka casing &amp; plat)</span>
-                </label>
-                <label class="ctrl-check">
-                  <input type="checkbox" onchange="Sigap3D.setXray(this.checked)" />
-                  <span><strong>Transparan X-Ray</strong> (tembus casing IP65)</span>
-                </label>
-                <label class="ctrl-check">
-                  <input id="cb-3d-rotate" type="checkbox" onchange="Sigap3D.setAutoRotate(this.checked)" />
-                  <span><strong>Auto-Rotate 360&deg;</strong> (untuk rekaman video)</span>
-                </label>
-                <label class="ctrl-check">
-                  <input type="checkbox" checked onchange="Sigap3D.setShowLabels(this.checked)" />
-                  <span><strong>Label Komponen</strong></span>
-                </label>
-                <label class="ctrl-check">
-                  <input type="checkbox" onchange="Sigap3D.setDarkTheme(this.checked)" />
-                  <span><strong>Latar Studio Gelap</strong> (untuk video)</span>
-                </label>
-              </div>
-
-              <div class="card">
-                <h3>Simulasi Penimbangan &amp; Sinkron Wokwi</h3>
-                <div class="slider-wrap" style="margin:8px 0 12px;">
-                  <label for="slider-3d-weight"><strong>Bobot Terukur: <span id="lbl-3d-weight">240.0 kg</span></strong></label>
-                  <input id="slider-3d-weight" type="range" min="0" max="500" step="5" value="240" oninput="Sigap3D.setWeight(this.value)" />
-                </div>
-                <div class="btn-group" style="margin-bottom:12px;">
-                  <button type="button" class="btn-3d-cat active" data-cat="organik" onclick="Sigap3D.setCategory('organik')">Organik</button>
-                  <button type="button" class="btn-3d-cat" data-cat="anorganik" onclick="Sigap3D.setCategory('anorganik')">Anorganik</button>
-                  <button type="button" class="btn-3d-cat" data-cat="residu" onclick="Sigap3D.setCategory('residu')">Residu</button>
-                </div>
-                <label class="ctrl-check">
-                  <input type="checkbox" checked onchange="Sigap3D.setSyncLive(this.checked)" />
-                  <span><strong>Sinkron Live Sensor Wokwi</strong></span>
-                </label>
-                <div id="lbl-3d-sync-info" class="card-sub">Menunggu kiriman terbaru dari Wokwi (<code>source = sensor</code>)...</div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- TAB 3: REKONSILIASI -->
-        <section id="tab-rekonsiliasi" class="tab-panel">
-          <div class="kpi-grid">
-            <div class="card kpi-card">
-              <div class="card-label">Toleransi Selisih Aktif</div>
-              <div id="recon-tol-val" class="card-value">±5%</div>
-              <div class="card-sub">Dapat diatur di tab Admin</div>
-            </div>
-            <div class="card kpi-card accent-blue">
-              <div class="card-label">Hari Dianalisis</div>
-              <div id="recon-days-val" class="card-value">0 hari</div>
-              <div class="card-sub">Perbandingan Hulu (TPS+TPS3R) vs TPA</div>
-            </div>
-            <div class="card kpi-card accent-orange">
-              <div class="card-label">Hari Terindikasi Anomali</div>
-              <div id="recon-anom-val" class="card-value">0 hari</div>
-              <div class="card-sub">Selisih melebihi batas toleransi</div>
-            </div>
-          </div>
-
-          <div class="card" style="margin-bottom: 18px;">
-            <h3>Grafik Rekonsiliasi Tonase Hulu vs Jembatan Timbang TPA Benowo</h3>
-            <p id="recon-summary" class="card-sub">Membandingkan total catatan hulu dan TPA per hari terhadap batas toleransi.</p>
-            <div class="chart-box" style="height: 260px;"><canvas id="chart-recon"></canvas></div>
-          </div>
-
-          <div class="card">
-            <h3>Tabel Selisih Harian (Baris Merah = Anomali)</h3>
-            <div style="overflow-x:auto;">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Tanggal</th>
-                    <th>Total Hulu (ton)</th>
-                    <th>Masuk TPA (ton)</th>
-                    <th>Selisih (ton)</th>
-                    <th>Selisih (%)</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody id="recon-tbody"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- TAB 4: SIMULASI WHAT-IF -->
-        <section id="tab-whatif" class="tab-panel">
-          <div class="equal-two-col">
-            <div class="card">
-              <h3>Simulasi Pengurangan Sampah di Sumber (What-If)</h3>
-              <p class="card-sub">Geser persentase tambahan pengurangan sampah di hulu untuk melihat dampaknya terhadap beban masuk dan residu tertimbun TPA Benowo.</p>
-
-              <div class="slider-wrap">
-                <label for="whatif-slider"><strong>Tambahan Pengurangan di Sumber: <span id="whatif-pct-label">0%</span></strong></label>
-                <input id="whatif-slider" type="range" min="0" max="60" step="0.1" value="0" />
-                <div class="btn-group" style="margin-top:10px;">
-                  <button type="button" onclick="setWhatIf(0)">Baseline (0%)</button>
-                  <button type="button" class="btn-yellow" onclick="setWhatIf(35.29)">Target Perwali 64/2018 (35,29%)</button>
-                  <button type="button" class="btn-green" onclick="setWhatIf(38.4)">Titik Impas Residu ≈ 0 (38,4%)</button>
-                </div>
-              </div>
-
-              <div class="kpi-grid" style="margin-bottom:10px;">
-                <div class="card">
-                  <div class="card-label">Baseline Masuk TPA</div>
-                  <div id="whatif-base" class="card-value" style="font-size:1.25rem;">1.623,95 ton/hari</div>
-                </div>
-                <div class="card">
-                  <div class="card-label">Proyeksi Masuk TPA</div>
-                  <div id="whatif-masuk" class="card-value" style="font-size:1.25rem;">1.623,95 ton/hari</div>
-                </div>
-                <div class="card">
-                  <div class="card-label">Residu Tertimbun</div>
-                  <div id="whatif-residu" class="card-value" style="font-size:1.25rem;">623,95 ton/hari</div>
-                </div>
-              </div>
-
-              <p id="whatif-note" class="card-sub"></p>
-            </div>
-
-            <div class="card">
-              <h3>Perbandingan Dampak Skenario Terhadap Kapasitas Gasifikasi</h3>
-              <div class="chart-box" style="height: 310px;"><canvas id="chart-whatif"></canvas></div>
-            </div>
-          </div>
-        </section>
-
-        <!-- TAB 5: ADMIN & AMBANG -->
-        <section id="tab-admin" class="tab-panel">
-          <div class="equal-two-col">
-            <div class="card">
-              <h3>Pengaturan Ambang Peringatan &amp; Mode Pengamatan (DLH)</h3>
-              <form id="settings-form" onsubmit="saveSettings(event)">
-                <div class="form-row">
-                  <label for="set-kritis">Ambang Residu Level KRITIS (ton/hari)</label>
-                  <input id="set-kritis" type="number" step="10" min="100" required />
-                  <div class="card-sub">Default ilustratif: 700 ton/hari (terpicu bila proyeksi masuk &gt; 1.700 ton/hari).</div>
-                </div>
-                <div class="form-row">
-                  <label for="set-tol">Toleransi Rekonsiliasi Hulu–Hilir (%)</label>
-                  <input id="set-tol" type="number" step="0.5" min="1" max="50" required />
-                </div>
-                <div class="form-row">
-                  <label class="switch-row">
-                    <input id="set-obs" class="switch-input" type="checkbox" />
-                    <span><strong>Mode Pengamatan</strong> — alarm dicatat di log, tidak dikirim ke Telegram</span>
-                  </label>
-                </div>
-                <button type="submit" class="btn-green">Simpan Pengaturan</button>
-                <span id="settings-saved-msg" class="card-sub" style="margin-left:10px;font-weight:700;color:var(--green);"></span>
-              </form>
-            </div>
-
-            <div class="card">
-              <div class="card-head">
-                <h3>Uji Integrasi API SIPSN KLHK (N-05)</h3>
-                <span class="pill pill-mockup">Endpoint Tiruan</span>
-              </div>
-              <p class="card-sub">Menguji endpoint terotorisasi <code>GET /api/sipsn/export</code> menggunakan header <code>X-API-Token</code> untuk mencegah input ganda oleh petugas DLH.</p>
-              <button type="button" class="btn-blue" onclick="testSipsnExport()">Uji Ekspor JSON SIPSN</button>
-              <pre id="sipsn-preview" class="json-preview">Tekan tombol di atas untuk melihat payload ekspor SIPSN.</pre>
-            </div>
-          </div>
-        </section>
-
-        <!-- TAB 6: MOCKUP FITUR F-05 s.d. F-08 -->
-        <section id="tab-mockup" class="tab-panel">
-          <div class="equal-two-col">
-            <div class="card">
-              <div class="card-head">
-                <h3>F-05 Laporan Kepatuhan Horeka &amp; RW</h3>
-                <span class="pill pill-mockup">Mockup</span>
-              </div>
-              <table>
-                <thead><tr><th>Entitas</th><th>Bukti</th><th>Status</th></tr></thead>
-                <tbody>
-                  <tr><td>RW 04 Wonokromo</td><td>Foto + Resi</td><td><span class="pill pill-valid">Disetujui</span></td></tr>
-                  <tr><td>Hotel Harmoni Surabaya</td><td>Foto Pilah</td><td><span class="pill pill-ditandai">Menunggu</span></td></tr>
-                  <tr><td>Resto Pesisir Benowo</td><td>Tanpa Bukti</td><td><span class="pill pill-ditolak">Ditolak</span></td></tr>
-                </tbody>
-              </table>
-            </div>
-
-            <div class="card">
-              <div class="card-head">
-                <h3>F-06 Rekap KPI Pengurangan per Kelurahan</h3>
-                <span class="pill pill-mockup">Mockup</span>
-              </div>
-              <table>
-                <thead><tr><th>Kelurahan</th><th>Terpilah</th><th>Capaian KPI</th></tr></thead>
-                <tbody>
-                  <tr><td>Kelurahan A</td><td>14,2 ton</td><td>28,4%</td></tr>
-                  <tr><td>Kelurahan B</td><td>11,8 ton</td><td>23,1%</td></tr>
-                  <tr><td>Kelurahan C</td><td>7,5 ton</td><td>15,0%</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="equal-two-col">
-            <div class="card">
-              <div class="card-head">
-                <h3>F-07 Poin Insentif Bank Sampah &amp; RW</h3>
-                <span class="pill pill-mockup">Mockup</span>
-              </div>
-              <table>
-                <thead><tr><th>Penerima</th><th>Organik Terpilah</th><th>Saldo Poin</th></tr></thead>
-                <tbody>
-                  <tr><td>Bank Sampah Melati RW 02</td><td>2.450 kg</td><td>2.450 pts</td></tr>
-                  <tr><td>RW 05 Romokalisari</td><td>1.890 kg</td><td>1.890 pts</td></tr>
-                </tbody>
-              </table>
-            </div>
-
-            <div class="card">
-              <div class="card-head">
-                <h3>F-08 Pengaduan Publik Sekitar TPA Benowo</h3>
-                <span class="pill pill-mockup">Mockup</span>
-              </div>
-              <table>
-                <thead><tr><th>Pelapor</th><th>Keluhan</th><th>Status</th></tr></thead>
-                <tbody>
-                  <tr><td>Warga Romokalisari</td><td>Bau menyengat malam</td><td><span class="pill pill-ditandai">Ditindaklanjuti</span></td></tr>
-                  <tr><td>Warga Sumberejo</td><td>Kepulan asap Blok 1B</td><td><span class="pill pill-valid">Selesai</span></td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- TAB 7: PROFIL PROYEK & KELOMPOK 7 -->
-        <section id="tab-tim" class="tab-panel">
-          <div class="card" style="margin-bottom: 18px;">
-            <div class="card-head">
-              <h3>SIGAP Sampah: Sistem Pemantauan Tonase dan Peringatan Dini Kapasitas TPA Benowo Berbasis IoT Hibrida di Kota Surabaya</h3>
-              <span class="pill pill-valid">Paket C (WDM: 3,76)</span>
-            </div>
-            <p class="card-sub" style="font-size:0.88rem;">
-              Proyek Smart City berfokus pada pilar utama <strong>Smart Environment</strong> serta pilar pendukung <strong>Smart Governance</strong>, <strong>Smart Society</strong>, dan <strong>Smart Economy</strong>. Mengombinasikan <em>smart scale</em> ESP32 + HX711 di 9 TPS3R aktif, integrasi jembatan timbang TPA Benowo, Progressive Web App untuk input manual di TPS lain, dan cloud terkelola region Indonesia.
-            </p>
-            <div class="btn-group" style="margin-top:12px;">
-              <a class="btn btn-green" href="https://wokwi.com/projects/482322268047801345" target="_blank" rel="noopener">Buka Proyek Wokwi SIGAP_KEL7 ↗</a>
-              <a class="btn btn-blue" href="/pwa.html" target="_blank" rel="noopener">Buka PWA Petugas TPS ↗</a>
-            </div>
-          </div>
-
-          <div class="card" style="margin-bottom: 18px;">
-            <h3>Tim Penyusun — Kelompok 7</h3>
-            <div class="card-sub">Departemen Teknologi Informasi • Fakultas Teknologi Elektro dan Informatika Cerdas (FTEIC) • Institut Teknologi Sepuluh Nopember (ITS) • Surabaya 2026</div>
-            <div class="team-grid">
-              <div class="member-card">
-                <div class="member-avatar">OQ</div>
-                <div>
-                  <strong>Oryza Qiara Ramadhani</strong><br/>
-                  <span class="card-sub tabular">NRP 5027241084 &bull; Kelas A</span>
-                </div>
-              </div>
-              <div class="member-card">
-                <div class="member-avatar">AB</div>
-                <div>
-                  <strong>Arya Bisma Putra Refman</strong><br/>
-                  <span class="card-sub tabular">NRP 5027241036 &bull; Kelas C</span>
-                </div>
-              </div>
-              <div class="member-card">
-                <div class="member-avatar">FA</div>
-                <div>
-                  <strong>Fika Arka Nuriyah</strong><br/>
-                  <span class="card-sub tabular">NRP 5027241071 &bull; Kelas C</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="kpi-grid">
-            <div class="card kpi-card">
-              <div class="card-label">Data Dasar TPA Benowo (2025)</div>
-              <div class="card-value">1.623,95 ton/hari</div>
-              <div class="card-sub">Kapasitas gasifikasi 1.000 ton/hari &rarr; residu ±624 ton/hari</div>
-            </div>
-            <div class="card kpi-card accent-blue">
-              <div class="card-label">Hasil AHP &amp; WDM</div>
-              <div class="card-value">Paket C: 3,76</div>
-              <div class="card-sub">Mengungguli Paket A (3,58) &amp; Paket B (3,42) • CR 0,014</div>
-            </div>
-            <div class="card kpi-card accent-yellow">
-              <div class="card-label">Prioritas Isu (APKL &amp; USG)</div>
-              <div class="card-value">APKL 19 / USG 15</div>
-              <div class="card-sub">Peringkat 1 isu strategis Kota Surabaya</div>
-            </div>
-          </div>
-        </section>
-      </main>
-
-      <footer class="app-footer">
-        <span>SIGAP Sampah • Kelompok 7 — Departemen Teknologi Informasi, FTEIC ITS (2026)</span>
-        <span>Oryza Qiara Ramadhani (5027241084) &bull; Arya Bisma Putra Refman (5027241036) &bull; Fika Arka Nuriyah (5027241071)</span>
-      </footer>
-    </div>
+  <div class="leaves" aria-hidden="true">
+    <i class="leaf l1" data-leaf="monstera" data-speed="0.12"></i>
+    <i class="leaf l2" data-leaf="banana" data-speed="0.07"></i>
+    <i class="leaf l3" data-leaf="palm" data-speed="0.18"></i>
+    <i class="leaf l4" data-leaf="heart" data-speed="0.05"></i>
+    <i class="leaf l5" data-leaf="fern" data-speed="0.14"></i>
+    <i class="leaf l6" data-leaf="palm" data-speed="0.08"></i>
+    <i class="leaf l7" data-leaf="monstera" data-speed="0.1"></i>
+    <i class="leaf bloom f1" data-leaf="frangipani" data-speed="0.09"></i>
+    <i class="leaf bloom f2" data-leaf="paradise" data-speed="0.04"></i>
+    <i class="leaf bloom f3" data-leaf="hibiscus" data-speed="0.11"></i>
+    <i class="leaf bloom f4" data-leaf="bud" data-speed="0.06"></i>
+    <i class="leaf bloom f5" data-leaf="frangipani" data-speed="0.13"></i>
   </div>
+  <div class="sky" aria-hidden="true" id="sky"></div>
 
-  <script src="/mockup3d.js?v=3"></script>
-  <script src="/app.js?v=3"></script>
+  <main class="sheet">
+    <header class="nav">
+      <a class="brand" href="#beranda"><img src="/assets/logo.png" alt="">SIGAP</a>
+      <nav aria-label="Menu utama">
+        <a href="#masalah">Masalah</a>
+        <a href="#lapangan">Lapangan</a>
+        <a href="#alur">Alur</a>
+        <a href="#alat">Alat</a>
+        <a href="#target">Target</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn layanan-cta" href="/layanan.html">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9.5 14 2 2 3.5-4"/></svg>
+          <span>Layanan</span>
+        </a>
+        <a class="btn dark" href="/login.html" id="nav-cta">Masuk</a>
+      </div>
+    </header>
+
+    <ol class="dots" aria-label="Bagian halaman">
+      <li><a href="#beranda" aria-label="Beranda"></a></li>
+      <li><a href="#kota" aria-label="Surabaya"></a></li>
+      <li><a href="#masalah" aria-label="Masalah"></a></li>
+      <li><a href="#lapangan" aria-label="Lapangan"></a></li>
+      <li><a href="#alur" aria-label="Alur"></a></li>
+      <li><a href="#alat" aria-label="Alat"></a></li>
+      <li><a href="#target" aria-label="Target"></a></li>
+      <li><a href="#layanan" aria-label="Layanan"></a></li>
+    </ol>
+
+    <section class="hero" id="beranda">
+      <div class="hero-sky" id="hero-sky" aria-hidden="true"></div>
+      <div class="hero-copy">
+        <h1><span class="reveal">Sigap</span></h1>
+        <p class="sub"><span class="reveal">Sampah terpantau, kota lega</span></p>
+        <a class="btn" href="#masalah">Lihat caranya</a>
+        <div class="notes">
+          <div><b>9 TPS3R</b><h3>Timbang</h3><p>Smart scale mencatat setoran otomatis.</p></div>
+          <div><b>≤ 5 menit</b><h3>Peringatkan</h3><p>Target jeda data sampai ke dasbor DLH.</p></div>
+          <div><b>3 klik</b><h3>Catat</h3><p>Paling banyak, untuk input petugas.</p></div>
+        </div>
+      </div>
+      <div class="hero-art" id="hero-art"></div>
+    </section>
+
+    <section class="block city" id="kota">
+      <div class="wrap">
+        <div class="city-story">
+          <h2 class="title">Kota yang kami jaga</h2>
+          <p><b data-count="3003860">0</b> jiwa tinggal di Surabaya, <b data-count="8980">0</b> di tiap kilometer persegi.</p>
+          <p>Pada 2024 mereka menimbulkan sekitar <b data-count="1811">0</b> ton sampah sehari.</p>
+          <p>Yang tidak tertangani di sumber berakhir di satu tempat: <a href="#masalah">TPA Benowo</a>.</p>
+        </div>
+        <div class="scene collage">
+          <figure class="print a" data-depth="6"><img src="/assets/surabaya/tugu-pahlawan.png" alt="Tugu Pahlawan dengan lapangan rumput dan langit biru" width="720" height="494" loading="lazy"><figcaption>Tugu Pahlawan</figcaption></figure>
+          <figure class="print b" data-depth="16"><img src="/assets/surabaya/suramadu.png" alt="Jembatan Suramadu dilihat dari pantai saat air surut" width="720" height="482" loading="lazy"><figcaption>Jembatan Suramadu</figcaption></figure>
+          <figure class="print c" data-depth="22"><img src="/assets/surabaya/kapal-selam.png" alt="Monumen Kapal Selam di tepi sungai, dilihat dari atas" width="660" height="495" loading="lazy"><figcaption>Monumen Kapal Selam</figcaption></figure>
+          <figure class="print d" data-depth="11"><img src="/assets/surabaya/kota.png" alt="Pemandangan atap rumah dan gedung Surabaya" width="720" height="349" loading="lazy"><figcaption>Atap-atap kota</figcaption></figure>
+          <figure class="print e" data-depth="19"><img src="/assets/surabaya/sura-baya.png" alt="Patung Sura dan Baya di Taman Suroboyo, Surabaya" width="720" height="538" loading="lazy"><figcaption>Patung Sura dan Baya</figcaption></figure>
+        </div>
+        <p class="credit">Foto Wikimedia Commons: Tugu oleh <a href="https://commons.wikimedia.org/wiki/File:Surabaya_-_Heroes_Monument,_or_Tugu_Pahlawan.jpg" target="_blank" rel="noopener">P. Hughes</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), Suramadu oleh <a href="https://commons.wikimedia.org/wiki/File:Suramadu_Bridge_5.JPG" target="_blank" rel="noopener">Sakurai Midori</a> (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>), Kapal Selam oleh <a href="https://commons.wikimedia.org/wiki/File:Monumen_Kapal_Selam_(Submarine_Monument)_at_Surabaya.jpg" target="_blank" rel="noopener">Astralekas</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), kota oleh <a href="https://commons.wikimedia.org/wiki/File:Surabaya_City_Skyline_in_July_2025.jpg" target="_blank" rel="noopener">Rifky2011</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), Sura dan Baya oleh <a href="https://commons.wikimedia.org/wiki/File:Taman_suroboyo.jpg" target="_blank" rel="noopener">Pemkot Surabaya</a> (domain publik). Diperkecil dan dipotong.</p>
+      </div>
+    </section>
+
+    <section class="block" id="masalah">
+      <div class="wrap">
+        <h2 class="title">Benowo kelebihan muatan</h2>
+        <p class="lead">Rata-rata sehari pada 2025. Setahun sebelumnya yang masuk 1.536,74 ton.</p>
+        <div class="split" id="split"></div>
+        <p class="punch">Dari tiap 100 ton yang masuk, <em>38 ton</em> tinggal di gunungan. Besok datang lagi.</p>
+        <article class="fire">
+          <figure><img src="/assets/surabaya/tpa-benowo.png" alt="Hamparan timbunan sampah di TPA Benowo" width="720" height="443" loading="lazy"><figcaption>Hamparan zona timbunan TPA Benowo, Surabaya.</figcaption></figure>
+          <div class="note-paper">
+            <h3>Lalu, 19 Juli 2026</h3>
+            <p>Landfill Blok 1B terbakar sejak <strong>pukul 18.49 sampai 23.58 WIB</strong>.</p>
+            <p>Api melahap area <strong>±900 m²</strong>. <strong>8 unit pemadam</strong> turun tangan.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="block footage" id="lapangan">
+      <div class="wrap">
+        <div class="field-copy">
+          <h2 class="title">Di lapangan</h2>
+          <p class="lead">Setiap truk yang masuk harus tercatat. Datanya datang dari tiga pintu.</p>
+          <ol class="doors">
+            <li data-art="phone"><b>TPS lain</b>Petugas mengetik di ponsel dan menyertakan foto bukti.</li>
+            <li data-art="scale"><b>9 TPS3R</b>Smart scale menimbang tiap setoran sendiri.</li>
+            <li data-art="bridge"><b>Jembatan timbang TPA</b>Tiap rit truk ditimbang saat tiba.</li>
+          </ol>
+        </div>
+      <div class="reel-card">
+        <video id="vid" muted loop playsinline preload="metadata" poster="/assets/footage/poster-49209.jpg">
+          <source src="/assets/footage/c-49209.mp4" type="video/mp4">
+        </video>
+        <div class="reel-bar">
+          <div class="row" role="group" aria-label="Pilih cuplikan">
+            <button class="chip" data-src="/assets/footage/c-49209.mp4" data-poster="/assets/footage/poster-49209.jpg" aria-pressed="true">Bongkar muat</button>
+            <button class="chip" data-src="/assets/footage/c-49208.mp4" data-poster="/assets/footage/poster-49208.jpg" aria-pressed="false">Pengangkutan</button>
+          </div>
+          <small>Aktivitas harian penanganan dan pengangkutan sampah.</small>
+        </div>
+      </div>
+      </div>
+    </section>
+
+    <section class="block flow" id="alur">
+      <div class="hills" id="hills" aria-hidden="true"></div>
+      <div class="wrap">
+        <h2 class="title">Dari timbangan ke keputusan</h2>
+        <p class="lead">Ikuti satu setoran sampah, dari TPS3R sampai gerbang Benowo.</p>
+        <div class="trail">
+          <svg class="trail-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M12.5 70C25 70 25 30 37.5 30S50 70 62.5 70 75 30 87.5 30"/></svg>
+          <ol class="stops" id="stops">
+            <li><h3>Ditimbang di TPS3R</h3><p>Petugas memilih organik, anorganik, atau residu. Beban terbaca otomatis.</p></li>
+            <li><h3>Dikirim</h3><p>Lewat MQTT. Sinyal putus? Data disimpan dulu, lalu dikirim ulang.</p></li>
+            <li><h3>Ditimbang lagi di Benowo</h3><p>Jembatan timbang mencatat tiap rit. Selisih janggal dengan angka hulu ditandai.</p></li>
+            <li><h3>DLH bertindak</h3><p>Dasbor menghitung sisa di atas 1.000 ton.</p>
+              <p class="flag warn"><b>Waspada</b> proyeksi hari ini melewati rata-rata 30 hari.</p>
+              <p class="flag crit"><b>Kritis</b> proyeksi residu melewati ambang.</p></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="block device" id="alat">
+      <div class="wrap">
+        <h2 class="title">Smart Scale</h2>
+        <p class="lead">Timbang, pilah, kirim.</p>
+        <div class="bench">
+          <div class="call c1"><h3>Load cell</h3><p>Menahan beban di dek sensor terkalibrasi kapasitas 5–20 kg.</p></div>
+          <div class="call c2"><h3>HX711</h3><p>Pengubah sinyal 24-bit dari load cell ke angka.</p></div>
+          <div class="stage">
+            <div class="viewer" id="viewer"></div>
+            <div class="stage-controls">
+              <div class="row" role="group" aria-label="Kategori sampah">
+                <button class="chip" data-cat="organik" aria-pressed="true">Organik</button>
+                <button class="chip" data-cat="anorganik" aria-pressed="false">Anorganik</button>
+                <button class="chip" data-cat="residu" aria-pressed="false">Residu</button>
+              </div>
+              <button class="btn" id="btn-explode" aria-pressed="false">Bongkar alat</button>
+            </div>
+          </div>
+          <div class="call c3"><h3>ESP32</h3><p>Mengirim lewat MQTT, menyimpan data saat koneksi putus.</p></div>
+          <div class="call c4"><h3>Skala 1 : 100</h3><p>1 kg di alat mini mewakili 100 kg di TPS3R.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block target" id="target">
+      <div class="wrap">
+        <div class="cut-head">
+          <h2 class="title">Kurangi dari sumber</h2>
+          <p class="lead">Geser, lihat gunungannya menyusut.</p>
+        </div>
+        <div class="heap">
+          <div id="heap"></div>
+          <p><b id="left-ton">624</b> ton menumpuk per hari</p>
+        </div>
+        <div class="ruler">
+          <div class="cut-now"><output id="cut-value" for="cut">0%</output> dikurangi di sumber</div>
+          <input type="range" id="cut" min="0" max="45" step="0.01" value="0" aria-label="Persentase pengurangan sampah di sumber">
+          <div class="pins" role="group" aria-label="Tonggak pengurangan">
+            <button class="pin" data-cut="7.43" style="--at:7.43"><b>7,43%</b>capaian 2024</button>
+            <button class="pin up" data-cut="35.29" style="--at:35.29"><b>35,29%</b>target Perwali</button>
+            <button class="pin" data-cut="38.4" style="--at:38.4"><b>38,4%</b>impas</button>
+          </div>
+          <p class="note">Proyeksi pengurangan langsung tonase masuk TPA dibandingkan capaian dan target Perwali Surabaya.</p>
+        </div>
+        <p class="kitchen">Mulailah dari dapur: sekitar <b>60%</b> sampah kota organik, <b>55,5%</b> berupa sisa makanan, dan <b>85,2%</b> timbulan datang dari rumah tangga.</p>
+        <div class="plan">
+          <h3>Sembilan bulan ke depan</h3>
+          <ol>
+            <li style="flex:3"><b>Bulan 1–3</b>Bangun dan uji di lab</li>
+            <li style="flex:4"><b>Bulan 4–7</b>Pilot, lalu 9 TPS3R</li>
+            <li style="flex:2"><b>Bulan 8–9</b>Evaluasi</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="block services" id="layanan">
+      <div class="wrap">
+        <div class="services-hero">
+          <div class="services-copy">
+            <h2 class="title">Layanan publik &amp; mitra</h2>
+            <p class="lead">Pelaporan pemilahan harian, input cepat petugas TPS dari HP, transparansi KPI kelurahan, dan saluran aduan warga Surabaya.</p>
+            <div class="services-highlights">
+              <div><b>Offline-first</b><span>PWA tetap jalan saat sinyal putus</span></div>
+              <div><b>≤ 3 klik</b><span>Pilih bak, isi berat, foto bukti</span></div>
+              <div><b>UU PDP</b><span>Aduan &amp; privasi data terkelola</span></div>
+            </div>
+            <div class="services-actions">
+              <a class="btn dark" href="/layanan.html">Buka Portal Layanan</a>
+              <a class="btn layanan-cta" href="/pwa.html">Aplikasi Petugas</a>
+            </div>
+          </div>
+          <div class="scene phones-stage">
+            <figure class="phone-3d p-pwa" data-depth="18"><img src="/assets/hp-3d-pwa.png" alt="Tampilan 3D aplikasi petugas TPS SIGAP di ponsel" width="532" height="880" loading="lazy"></figure>
+            <figure class="phone-3d p-layanan" data-depth="10"><img src="/assets/hp-3d-layanan.png" alt="Tampilan 3D portal layanan publik SIGAP di ponsel" width="532" height="880" loading="lazy"></figure>
+          </div>
+        </div>
+        <div class="services-grid">
+          <a class="service-card" href="/layanan.html#kepatuhan">
+            <div class="service-head">
+              <span class="service-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9.5 14 2 2 3.5-4"/></svg>
+              </span>
+              <span class="service-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+              </span>
+            </div>
+            <h3>Kepatuhan Pemilahan</h3>
+            <p>Catat setoran terpilah Horeka, RW, dan Bank Sampah beserta bukti foto.</p>
+          </a>
+          <a class="service-card" href="/layanan.html#kpi">
+            <div class="service-head">
+              <span class="service-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M4 19h16"/><rect x="5" y="11" width="3.5" height="8" rx="1"/><rect x="10.25" y="6" width="3.5" height="13" rx="1"/><rect x="15.5" y="9" width="3.5" height="10" rx="1"/></svg>
+              </span>
+              <span class="service-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+              </span>
+            </div>
+            <h3>KPI Kelurahan</h3>
+            <p>Pantau rasio pemilahan dan total tonase terverifikasi 30 hari terakhir.</p>
+          </a>
+          <a class="service-card" href="/layanan.html#poin">
+            <div class="service-head">
+              <span class="service-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.5"/><path d="M9.5 14.2 8 21l4-2.2L16 21l-1.5-6.8"/><path d="m10 9 1.5 1.5L14.5 7.5"/></svg>
+              </span>
+              <span class="service-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+              </span>
+            </div>
+            <h3>Poin Insentif</h3>
+            <p>Cek peringkat kontributor aktif dari tiap kilogram sampah terpilah.</p>
+          </a>
+          <a class="service-card" href="/layanan.html#aduan">
+            <div class="service-head">
+              <span class="service-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M5 10.5v3a2 2 0 0 0 2 2h1.5l1.5 4.5h2.2l-1-4.5H13l6 3V5.5l-6 3H7a2 2 0 0 0-2 2z"/></svg>
+              </span>
+              <span class="service-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+              </span>
+            </div>
+            <h3>Aduan Warga TPA</h3>
+            <p>Laporkan keluhan bau, asap, atau titik panas kawasan Benowo dan lacak tiket.</p>
+          </a>
+          <a class="service-card" href="/layanan.html#privasi">
+            <div class="service-head">
+              <span class="service-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4.5 3 7.8 7 9 4-1.2 7-4.5 7-9V6l-7-3z"/><path d="m9.5 12 1.8 1.8 3.5-3.8"/></svg>
+              </span>
+              <span class="service-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+              </span>
+            </div>
+            <h3>Privasi &amp; Data</h3>
+            <p>Kelola persetujuan pemrosesan data dan tinjau catatan audit layanan.</p>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="outro">
+      <div class="outro-sky" id="outro-sky" aria-hidden="true"></div>
+      <div class="outro-art" id="outro-art"></div>
+      <div class="outro-copy">
+        <h2>Mulai catat hari ini</h2>
+        <a class="btn" href="/register.html">Buat akun petugas</a>
+      </div>
+    </footer>
+  </main>
+
+  <script src="/vendor/three.min.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/scene.js"></script>
+  <script src="/js/iot3d.js"></script>
+  <script src="/js/landing.js"></script>
 </body>
 </html>

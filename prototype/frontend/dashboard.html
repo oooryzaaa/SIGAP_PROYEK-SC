@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <script src="/js/loader.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dasbor | SIGAP Sampah</title>
+  <link rel="icon" href="/assets/icon-64.png">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/css/theme.css">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="rail">
+      <a class="logo" href="/" aria-label="Beranda"><img src="/assets/logo.png" alt="SIGAP"></a>
+      <nav id="tabs" aria-label="Menu dasbor">
+        <a href="#ringkasan" title="Ringkasan"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-9zM15 3.5V9h5.5A9 9 0 0 0 15 3.5z"/></svg><span>Ringkasan</span></a>
+        <a href="#titik" title="Titik"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg><span>Titik</span></a>
+        <a href="#alat" title="Alat 3D"><svg viewBox="0 0 24 24"><path d="M12 3 21 8v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8"/></svg><span>Alat</span></a>
+        <a href="#cocok" title="Rekonsiliasi"><svg viewBox="0 0 24 24"><path d="M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/></svg><span>Cocokkan</span></a>
+        <a href="#simulasi" title="Simulasi"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.4"/><circle cx="8" cy="17" r="2.4"/></svg><span>Simulasi</span></a>
+        <a href="/layanan.html" title="Layanan"><svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg><span>Layanan</span></a>
+        <a href="#atur" title="Pengaturan" data-admin><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg><span>Atur</span></a>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <header class="top">
+        <div><p id="today"></p><h1 id="page-title">Ringkasan</h1></div>
+        <span class="pill" id="status-pill">Memuat</span>
+      </header>
+
+      <section data-view="ringkasan">
+        <p class="insight" id="insight" hidden></p>
+        <div class="stats">
+          <article class="stat lime"><span>Masuk hari ini</span><b id="s-masuk">-</b><small>ton</small><em id="s-masuk-note"></em></article>
+          <article class="stat leaf"><span>Proyeksi akhir hari</span><b id="s-proyeksi">-</b><small id="s-proyeksi-unit">ton</small><em id="s-proyeksi-note"></em></article>
+          <article class="stat night"><span>Menumpuk (proyeksi)</span><b id="s-residu">-</b><small>ton</small><em id="s-residu-note"></em></article>
+        </div>
+        <div class="kpis" id="kpis"></div>
+        <div class="grid two">
+          <article class="card wide">
+            <div class="card-head"><h2>Berapa ton masuk TPA tiap hari?</h2><span class="muted">30 hari terakhir</span></div>
+            <div class="legend"><span><i class="k-in"></i>Sampai kapasitas</span><span><i class="k-over"></i>Di atas kapasitas</span><span><i class="k-part"></i>Hari ini, belum selesai</span><span><i class="k-cap"></i><span id="cap-legend">Kapasitas</span></span></div>
+            <div id="trend"></div>
+          </article>
+          <article class="card">
+            <div class="card-head"><h2>Apa isi sampah hulu?</h2></div>
+            <div class="row" id="mix-range">
+              <button class="chip on" data-range="today" aria-pressed="true">Hari ini</button>
+              <button class="chip" data-range="month" aria-pressed="false" hidden>30 hari</button>
+            </div>
+            <div class="donut" id="donut"><div><b id="donut-total">0</b><span id="donut-unit">ton</span></div></div>
+            <ul class="mix" id="mix"></ul>
+          </article>
+        </div>
+        <div class="grid two year">
+          <article class="card wide">
+            <div class="card-head"><h2>Berapa rata-rata harian tiap bulan?</h2><span class="muted" id="year-total"></span></div>
+            <div class="legend"><span><i class="k-in"></i>Rata-rata per hari</span><span><i class="k-part"></i>Bulan belum penuh</span><span><i class="k-cap"></i><span id="cap-legend-year">Kapasitas</span></span></div>
+            <div id="year-bars"></div>
+            <div id="over-block" hidden>
+              <h3>Berapa hari tiap bulan melewati kapasitas?</h3>
+              <div class="legend"><span><i class="k-over"></i>Hari di atas kapasitas</span><span><i class="k-rest"></i>Hari lainnya</span></div>
+              <div id="over-bars"></div>
+            </div>
+          </article>
+          <article class="card">
+            <div class="card-head"><h2>Titik mana paling banyak mengirim?</h2></div>
+            <p class="muted">5 teratas, total ton 30 hari</p>
+            <ol class="rank" id="top-sites"></ol>
+          </article>
+        </div>
+        <div class="card-head spaced"><h2>Petugas lapangan</h2><span class="muted">Urut dari ton terbanyak, 30 hari</span></div>
+        <div class="officers" id="officers"></div>
+        <div class="card-head spaced">
+          <h2>Setoran terbaru</h2>
+          <div class="row" id="source-filter">
+            <button class="chip on" data-source="">Semua</button>
+            <button class="chip" data-source="sensor">Sensor</button>
+            <button class="chip" data-source="manual">Manual</button>
+            <button class="chip" data-source="jembatan_timbang">TPA</button>
+            <button class="chip" data-source="simulator">Simulator</button>
+          </div>
+        </div>
+        <div class="entries" id="entries"></div>
+      </section>
+
+      <section data-view="titik" hidden>
+        <article class="card map-card">
+          <div class="card-head">
+            <div class="map-head-title"><h2>Titik mana sudah mengirim hari ini?</h2><span class="muted" id="map-count"></span></div>
+            <div class="row map-modes" id="map-modes" role="group" aria-label="Mode tampilan peta">
+              <button class="chip on" type="button" data-map-mode="wilayah" aria-pressed="true">Wilayah &amp; Titik</button>
+              <button class="chip" type="button" data-map-mode="titik" aria-pressed="false">Titik Timbang</button>
+            </div>
+          </div>
+          <div class="legend" id="map-legend"></div>
+          <div class="map" id="map" role="region" aria-label="Peta titik timbang dan 31 kecamatan Surabaya"></div>
+          <p class="map-offline" id="map-offline" role="status" hidden>Peta dasar tidak bisa dimuat. Periksa sambungan internet; wilayah kecamatan dan pin tetap bisa dibuka.</p>
+        </article>
+        <div class="card-head spaced"><h2>Smart Scale TPS3R</h2><span class="muted" id="online-count"></span></div>
+        <div class="devices" id="devices"></div>
+        <div class="card-head spaced"><h2>Kiriman sensor</h2></div>
+        <div class="entries" id="sensor-feed"></div>
+      </section>
+
+      <section data-view="alat" hidden>
+        <article class="stage">
+          <div class="viewer" id="viewer"></div>
+          <div class="stage-controls">
+            <div class="row" id="views">
+              <button class="chip" data-view-name="iso">Isometrik</button>
+              <button class="chip" data-view-name="depan">Depan</button>
+              <button class="chip" data-view-name="samping">Samping</button>
+              <button class="chip" data-view-name="atas">Atas</button>
+            </div>
+            <div class="row">
+              <button class="chip" id="t-explode" aria-pressed="false">Bongkar</button>
+              <button class="chip" id="t-rotate" aria-pressed="true">Putar</button>
+              <button class="chip" id="t-download">Unduh PNG</button>
+            </div>
+          </div>
+        </article>
+        <article class="card live"><h2>Layar alat</h2><p class="muted" id="live-info">Menunggu kiriman sensor.</p>
+          <a class="btn ghost" href="https://wokwi.com/projects/482322268047801345" target="_blank" rel="noopener">Buka simulator Wokwi</a></article>
+      </section>
+
+      <section data-view="cocok" hidden>
+        <p class="insight" id="recon-insight" hidden></p>
+        <article class="card">
+          <div class="card-head"><h2>Seberapa jauh catatan hulu dari jembatan timbang?</h2><span class="muted">30 hari terakhir</span></div>
+          <div class="legend"><span><i class="k-in"></i>Cocok</span><span><i class="k-over"></i>Tidak cocok</span><span><i class="k-part"></i>Hari ini, belum selesai</span><span><i class="k-cap"></i><span id="tol-legend">Batas toleransi</span></span></div>
+          <div id="recon-bars"></div>
+          <p class="muted axis-note">Di atas nol: catatan hulu lebih berat dari TPA. Di bawah nol: lebih ringan.</p>
+          <details class="data"><summary>Lihat angka harian</summary><div class="table-wrap" id="recon-table" tabindex="0"></div></details>
+        </article>
+        <div class="card-head spaced"><h2 id="anomaly-title">Selisih</h2></div>
+        <div class="entries" id="anomalies"></div>
+      </section>
+
+      <section data-view="simulasi" hidden>
+        <article class="card sim">
+          <div>
+            <h2>Pengurangan di sumber</h2>
+            <input type="range" id="wi" min="0" max="50" step="0.01" value="0" aria-label="Persentase pengurangan">
+            <b class="huge" id="wi-pct">0%</b>
+            <div class="row">
+              <button class="chip" data-pct="0">Sekarang</button>
+              <button class="chip" data-pct="35.29">Perwali 35,29%</button>
+              <button class="chip" data-pct="38.4">Impas 38,4%</button>
+            </div>
+          </div>
+          <div class="remain"><span>Menumpuk per hari</span><b id="wi-residu">-</b><span>ton</span><small id="wi-note"></small></div>
+        </article>
+        <article class="card compare">
+          <div class="card-head"><h2>Apakah tonase masuk muat di kapasitas?</h2><span class="muted">ton per hari</span></div>
+          <div class="legend"><span><i class="k-in"></i>Sampai kapasitas</span><span><i class="k-over"></i>Menumpuk, di atas kapasitas</span><span><i class="k-cap v"></i>Kapasitas</span></div>
+          <div id="wi-bars"></div>
+          <p class="muted axis-note">Simulasi dampak langsung pengurangan di sumber terhadap rata-rata tonase 30 hari.</p>
+        </article>
+        <div class="stats">
+          <article class="stat lime"><span>Masuk TPA</span><b id="wi-masuk">-</b><small>ton/hari</small></article>
+          <article class="stat leaf"><span>Tidak jadi dikirim</span><b id="wi-hemat">-</b><small>ton/hari</small></article>
+          <article class="stat night"><span>Kapasitas olah</span><b id="wi-cap">-</b><small>ton/hari</small></article>
+        </div>
+      </section>
+
+      <section data-view="atur" hidden>
+        <div class="grid half">
+          <article class="card">
+            <h2>Peringatan</h2>
+            <form id="settings" class="stack">
+              <label class="field">Ambang kritis residu (ton)<input type="number" name="kritis_residu_ton" min="0" step="1" required></label>
+              <label class="field">Toleransi selisih (%)<input type="number" name="recon_tolerance_pct" min="0" step="0.1" required></label>
+              <label class="switch"><input type="checkbox" name="observation_mode"><span>Mode pengamatan (tanpa kirim notifikasi)</span></label>
+              <button class="btn">Simpan</button>
+            </form>
+          </article>
+          <article class="card">
+            <h2>Simulasi data</h2>
+            <p class="muted">Memutar ulang 30 hari data sintetis. Data asli jembatan timbang, sensor, dan input petugas tetap disimpan.</p>
+            <div class="row">
+              <button class="chip" data-replay="normal">Hari normal</button>
+              <button class="chip" data-replay="waspada">Hari waspada</button>
+              <button class="chip" data-replay="kritis">Hari kritis</button>
+              <button class="chip" id="reset-data">Hapus simulasi</button>
+            </div>
+            <progress id="sim-progress" max="40" value="0" hidden></progress>
+            <h2 class="spaced">Ekspor SIPSN</h2>
+            <button class="btn ghost" id="export">Unduh JSON hari ini</button>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <aside class="side">
+      <div class="side-art" id="side-art"></div>
+      <div class="profile">
+        <i id="avatar"></i>
+        <b id="user-name">&nbsp;</b>
+        <span id="user-role"></span>
+        <div class="profile-actions">
+          <a class="chip" href="/layanan.html">Layanan</a>
+          <a class="chip" href="/pwa.html" title="Aplikasi petugas" aria-label="Buka aplikasi petugas">Petugas</a>
+          <button class="chip chip-out" id="logout" type="button">Keluar</button>
+        </div>
+      </div>
+      <div class="alerts"><h2>Peringatan</h2><ul id="alerts"></ul></div>
+      <div class="place"><b>Surabaya</b><span id="clock"></span></div>
+    </aside>
+  </div>
+  <script src="/vendor/three.min.js"></script>
+  <script src="/vendor/leaflet/leaflet.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/scene.js"></script>
+  <script src="/js/iot3d.js"></script>
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>

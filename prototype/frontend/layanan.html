@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <script src="/js/loader.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Layanan Publik | SIGAP Sampah</title>
+  <link rel="icon" href="/assets/icon-64.png">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/theme.css">
+  <link rel="stylesheet" href="/css/layanan.css">
+</head>
+<body>
+  <main class="sheet">
+    <header class="head">
+      <div class="brand-wrap">
+        <a class="brand" href="/"><img src="/assets/logo.png" alt="SIGAP">SIGAP</a>
+        <span class="portal-sub">Portal Layanan Publik · DLH Kota Surabaya</span>
+      </div>
+      <div class="head-actions">
+        <a class="chip" href="/">Beranda</a>
+        <a class="chip on" id="account" href="/login.html">Masuk</a>
+      </div>
+    </header>
+
+    <div class="page-intro">
+      <h1>Layanan Publik Persampahan</h1>
+      <p class="lead">Pelaporan pemilahan harian, transparansi kinerja kelurahan, poin insentif, dan saluran aduan warga Kota Surabaya.</p>
+    </div>
+
+    <nav class="tabs" id="tabs" aria-label="Kategori layanan">
+      <button class="chip tab-btn" type="button" data-tab="kepatuhan" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9.5 14 2 2 3.5-4"/></svg>
+        <span>Kepatuhan</span>
+      </button>
+      <button class="chip tab-btn" type="button" data-tab="kpi" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16"/><rect x="5" y="11" width="3.5" height="8" rx="1"/><rect x="10.25" y="6" width="3.5" height="13" rx="1"/><rect x="15.5" y="9" width="3.5" height="10" rx="1"/></svg>
+        <span>KPI Kelurahan</span>
+      </button>
+      <button class="chip tab-btn" type="button" data-tab="poin" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M9.5 14.2 8 21l4-2.2L16 21l-1.5-6.8"/><path d="m10 9 1.5 1.5L14.5 7.5"/></svg>
+        <span>Poin Insentif</span>
+      </button>
+      <button class="chip tab-btn" type="button" data-tab="aduan" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10.5v3a2 2 0 0 0 2 2h1.5l1.5 4.5h2.2l-1-4.5H13l6 3V5.5l-6 3H7a2 2 0 0 0-2 2z"/></svg>
+        <span>Aduan Warga TPA</span>
+      </button>
+      <button class="chip tab-btn" type="button" data-tab="privasi" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v6c0 4.5 3 7.8 7 9 4-1.2 7-4.5 7-9V6l-7-3z"/><path d="m9.5 12 1.8 1.8 3.5-3.8"/></svg>
+        <span>Privasi &amp; Data</span>
+      </button>
+    </nav>
+
+    <section class="panel" data-view="kepatuhan">
+      <div class="sec-head">
+        <h2>Laporan Pemilahan Harian</h2>
+        <p class="sec-desc">Pelaporan pemilahan sampah harian oleh Horeka, RW, dan Bank Sampah terverifikasi DLH Kota Surabaya.</p>
+      </div>
+
+      <div class="callout need-login">
+        <div>
+          <strong>Masuk untuk mengirim laporan pemilahan</strong>
+          <p class="muted">Gunakan akun pengelola Horeka, pengurus RW, Bank Sampah, atau petugas DLH untuk mencatat tonase terpilah dan memantau status verifikasi.</p>
+        </div>
+        <a class="btn dark" href="/login.html">Masuk Portal</a>
+      </div>
+
+      <form id="report" class="card-box grid need-user" novalidate>
+        <label class="field">Jenis pelapor
+          <select name="reporter_type">
+            <option value="horeka">Horeka</option>
+            <option value="rw">RW</option>
+            <option value="bank_sampah">Bank Sampah</option>
+          </select>
+        </label>
+        <label class="field">Nama unit / pelapor
+          <input name="reporter_name" minlength="3" maxlength="80" placeholder="RW 04 Jambangan / Bank Sampah Induk" required>
+        </label>
+        <label class="field">Kelurahan
+          <input name="kelurahan" maxlength="60" placeholder="Jambangan" required>
+        </label>
+        <label class="field">Berat terpilah (kg)
+          <input name="sorted_kg" type="number" inputmode="decimal" min="0.1" max="5000" step="0.1" placeholder="25.0" required>
+        </label>
+        <label class="field full">Bukti foto timbangan atau resi setoran
+          <input name="proof" type="file" accept="image/*" required>
+        </label>
+        <button class="btn dark full" type="submit">Kirim Laporan</button>
+      </form>
+
+      <div class="sub-head need-user">
+        <h3>Riwayat Pelaporan</h3>
+        <span class="muted">Status verifikasi diperbarui oleh tim DLH</span>
+      </div>
+      <ul class="list need-user" id="reports"></ul>
+    </section>
+
+    <section class="panel" data-view="kpi" hidden>
+      <div class="sec-head">
+        <h2>KPI Pemilahan per Kelurahan</h2>
+        <p class="sec-desc">Capaian pemilahan sampah organik dan anorganik di tingkat kelurahan Kota Surabaya dalam periode 30 hari terakhir.</p>
+      </div>
+
+      <div class="stat-strip" id="kpi-summary" aria-label="Ringkasan kinerja kelurahan"></div>
+
+      <div class="sub-head">
+        <h3>Rasio Terpilah 30 Hari</h3>
+        <span class="muted" id="kpi-period">Urut dari rasio pemilahan tertinggi</span>
+      </div>
+      <ul class="list kpi-list" id="kpi"></ul>
+
+      <div class="sync-note need-login">
+        <span>Menampilkan ringkasan publik 30 hari terakhir DLH Kota Surabaya.</span>
+        <a href="/login.html">Masuk untuk audit lengkap</a>
+      </div>
+    </section>
+
+    <section class="panel" data-view="poin" hidden>
+      <div class="sec-head">
+        <h2>Poin Insentif Pemilahan</h2>
+        <p class="sec-desc">Peringkat kontributor aktif pemilahan sumber di Kota Surabaya. 1 kg terpilah terverifikasi = 1 poin insentif DLH.</p>
+      </div>
+
+      <div class="rule-strip">
+        <span class="rule-pill">1 kg terpilah terverifikasi = 1 poin insentif DLH</span>
+        <span class="muted">Berlaku untuk laporan Horeka, RW, dan Bank Sampah berstatus Disetujui.</span>
+      </div>
+
+      <ul class="list rank-list" id="points"></ul>
+
+      <div class="sync-note need-login">
+        <span>Papan peringkat publik kontributor aktif periode berjalan.</span>
+        <a href="/login.html">Masuk untuk cek saldo poin Anda</a>
+      </div>
+    </section>
+
+    <section class="panel" data-view="aduan" hidden>
+      <div class="sec-head">
+        <h2>Aduan Warga Kawasan TPA Benowo</h2>
+        <p class="sec-desc">Saluran pelaporan cepat warga sekitar TPA Benowo terkait gangguan bau, asap, atau indikasi titik panas untuk ditindaklanjuti petugas DLH.</p>
+      </div>
+
+      <form id="complaint" class="card-box grid">
+        <label class="field">Jenis keluhan
+          <select name="kind">
+            <option value="Bau">Bau</option>
+            <option value="Asap">Asap</option>
+            <option value="Indikasi kebakaran">Indikasi kebakaran</option>
+          </select>
+        </label>
+        <label class="field">Keterangan lokasi &amp; kondisi
+          <input name="note" maxlength="140" placeholder="Sebutkan area kelurahan dan waktu kejadian" required>
+        </label>
+        <label class="field full">Lampiran foto lapangan (opsional)
+          <input name="photo" type="file" accept="image/*">
+        </label>
+        <label class="check full">
+          <input type="checkbox" name="share">
+          <span>Sertakan koordinat lokasi saya untuk mempercepat pengecekan</span>
+        </label>
+        <button class="btn dark full" type="submit">Kirim Aduan</button>
+      </form>
+
+      <form id="track" class="track-bar" role="search" aria-label="Lacak kode aduan">
+        <label class="field">Lacak status tiket
+          <input name="code" maxlength="12" placeholder="Masukkan kode tiket (AD-261201)">
+        </label>
+        <div class="track-actions">
+          <button class="btn" type="submit">Lacak Tiket</button>
+          <button class="btn ghost" type="button" id="track-reset" hidden>Tampilkan Semua</button>
+        </div>
+      </form>
+
+      <div class="sub-head">
+        <h3>Daftar Tiket Aduan</h3>
+        <span class="muted" id="complaints-meta">Pembaruan penanganan lapangan</span>
+      </div>
+      <ul class="list ticket-list" id="complaints"></ul>
+    </section>
+
+    <section class="panel" data-view="privasi" hidden>
+      <div class="sec-head">
+        <h2>Pelindungan &amp; Persetujuan Data Pribadi</h2>
+        <p class="sec-desc">Pengelolaan data pada Portal SIGAP Sampah diselenggarakan oleh DLH Kota Surabaya sesuai Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi.</p>
+      </div>
+
+      <div class="card-box privacy-card">
+        <ul class="privacy-list">
+          <li><strong>Data yang dikumpulkan:</strong> nama akun, nama unit pelapor, wilayah kelurahan, catatan tonase pemilahan, serta bukti foto atau resi setoran.</li>
+          <li><strong>Tujuan pemrosesan:</strong> verifikasi kepatuhan pemilahan sampah, penyusunan KPI kelurahan, dan penghitungan poin insentif DLH Kota Surabaya.</li>
+          <li><strong>Hak pemilik data:</strong> pengguna dapat meninjau riwayat pelaporan dan menarik persetujuan pemrosesan data sewaktu-waktu melalui halaman ini.</li>
+        </ul>
+
+        <div class="callout compact need-login">
+          <div>
+            <strong>Status persetujuan akun</strong>
+            <p class="muted">Masuk untuk mengelola persetujuan pemrosesan data pribadi akun Anda.</p>
+          </div>
+          <a class="btn dark" href="/login.html">Masuk Portal</a>
+        </div>
+
+        <div class="consent-box need-user">
+          <div>
+            <span class="muted">Status persetujuan Anda</span>
+            <p id="consent-state" class="consent-state" role="status">Memeriksa status...</p>
+          </div>
+          <button class="btn" id="consent" type="button">Saya Setuju</button>
+        </div>
+      </div>
+
+      <div id="audit-block" hidden>
+        <div class="sub-head">
+          <h3>Catatan Audit Aktivitas</h3>
+          <span class="muted">Rekam jejak verifikasi dan persetujuan data</span>
+        </div>
+        <ul class="list" id="audit"></ul>
+      </div>
+    </section>
+  </main>
+  <script src="/js/api.js"></script>
+  <script src="/js/layanan.js"></script>
+</body>
+</html>

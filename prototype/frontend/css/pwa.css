@@ -1,0 +1,53 @@
+body { padding: clamp(0px, 3vw, 30px) 0; }
+.phone { max-width: 440px; margin: 0 auto; background: #fff; border-radius: var(--r-xl); overflow: hidden; box-shadow: var(--shadow); }
+.head { position: relative; min-height: 232px; padding: 18px 22px 48px; color: #fff; background: #13675a; overflow: hidden; }
+.head-art { position: absolute; inset: 0; }
+.head-art svg { width: 100%; height: 100%; }
+.head > :not(.head-art) { position: relative; text-shadow: 0 2px 8px rgba(0, 35, 25, 0.6); }
+.head-row { display: flex; justify-content: space-between; align-items: center; }
+.head .brand { color: #fff; }
+.head .brand img { background: #fff; border-radius: 50%; padding: 3px; }
+.head .chip { color: var(--night); text-shadow: none; box-shadow: none; }
+.head h1 { margin-top: 16px; font-size: 1.9rem; }
+#net {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 6px;
+  padding: 4px 12px; border-radius: 99px; background: rgba(8, 46, 36, 0.52);
+  font-size: 0.82rem; font-weight: 500; text-shadow: none;
+}
+#net::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #8ee84b; flex: none; }
+
+.body { display: grid; gap: 18px; padding: 24px 20px 30px; position: relative; margin-top: -26px; background: #fff; border-radius: 30px 30px 0 0; }
+.cats { border: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.cats legend, .weight { font-size: 0.9rem; font-weight: 500; margin-bottom: 8px; }
+.cats input { position: absolute; opacity: 0; }
+.cats span { display: grid; justify-items: center; gap: 8px; padding: 14px 4px; border-radius: var(--r-lg); background: var(--mist); font-size: 0.9rem; border: 2px solid transparent; transition: border-color 0.2s ease, background 0.2s ease; }
+.cats svg { width: 38px; height: 44px; transition: transform 0.2s ease; }
+.cats input:checked + span { border-color: var(--deep); background: var(--lime-soft); font-weight: 600; }
+.cats input:checked + span svg { transform: translateY(-2px) scale(1.06); }
+.cats input:focus-visible + span { outline: 3px solid var(--deep); outline-offset: 2px; }
+
+.weight span { display: flex; align-items: baseline; justify-content: center; gap: 8px; margin-top: 8px; padding: 10px 20px; border-radius: var(--r-lg); background: var(--mist); font-size: 1.4rem; color: var(--muted); }
+.weight input { width: 100%; border: 0; background: transparent; text-align: right; font-size: 3.4rem; font-weight: 700; color: var(--night); }
+.weight span:focus-within { outline: 3px solid var(--leaf); }
+
+.photo { position: relative; display: grid; place-items: center; min-height: 120px; border: 2px dashed #b7d59a; border-radius: var(--r-lg); overflow: hidden; color: var(--leaf-dark); font-weight: 600; cursor: pointer; }
+.photo input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.photo:focus-within { outline: 3px solid var(--deep); }
+.photo img { width: 100%; max-height: 220px; object-fit: cover; }
+.photo span { padding: 10px; }
+
+.result { padding: 14px 18px; border-radius: var(--r-md); background: var(--lime-soft); font-size: 0.92rem; }
+.result.ditandai { background: #ffeec7; }
+.result.ditolak { background: #ffdcd1; }
+h2 { font-size: 1.1rem; margin-top: 10px; }
+#history { list-style: none; display: grid; gap: 10px; }
+#history li { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 14px 18px; border-radius: var(--r-md); background: var(--mist); font-size: 0.9rem; }
+#history li.ditolak { background: #fff0ec; }
+#history small { display: block; color: var(--muted); text-transform: capitalize; }
+#history b { white-space: nowrap; }
+.to-dash { text-align: center; color: var(--leaf-dark); font-weight: 600; text-decoration: underline; }
+
+@media (max-width: 480px) { body { padding: 0; } .phone { border-radius: 0; min-height: 100vh; } }
+
+.head .face { position: relative; width: 72px; height: 72px; border-radius: 50%; overflow: hidden; cursor: pointer; border: 3px solid #fff; margin: 14px 0 8px; }
+.head .face img, .head .face svg { width: 100%; height: 100%; object-fit: cover; }

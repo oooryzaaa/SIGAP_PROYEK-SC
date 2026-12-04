@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <script src="/js/loader.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Masuk | SIGAP Sampah</title>
+  <link rel="icon" href="/assets/icon-64.png">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/theme.css">
+  <link rel="stylesheet" href="/css/auth.css">
+</head>
+<body data-mode="login">
+  <main class="shell">
+    <div class="art" id="art"><div class="art-title"><b>Surabaya Bersih</b><span>mulai dari timbangan</span></div></div>
+    <section class="panel">
+      <div class="torn"></div>
+      <div class="form-wrap">
+        <a class="brand" href="/"><img src="/assets/logo.png" alt="">SIGAP</a>
+        <h1>Masuk</h1>
+        <form id="form" novalidate>
+          <label class="field">Email<input id="email" name="email" type="email" autocomplete="username" required></label>
+          <label class="field pass">Kata sandi<input id="password" name="password" type="password" autocomplete="current-password" minlength="8" required><button type="button" data-toggle="password">Lihat</button></label>
+          <p class="error" id="error" role="alert"></p>
+          <button class="btn" id="submit" type="submit">Masuk</button>
+        </form>
+        <p class="switch">Petugas baru? <a href="/register.html">Daftar</a></p>
+      </div>
+    </section>
+  </main>
+  <script src="/js/api.js"></script>
+  <script src="/js/scene.js"></script>
+  <script src="/js/auth.js"></script>
+</body>
+</html>
