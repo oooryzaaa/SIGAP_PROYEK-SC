@@ -1,7 +1,7 @@
-// Auto-generated TA Gemastik-style video timings & Indonesian subtitles
+// Auto-generated TA V2 timings & clean Indonesian subtitles
 export const TA_FPS = 30;
 export const TA_TRANSITION_FRAMES = 15;
-export const TA_TOTAL_FRAMES = 14433;
+export const TA_TOTAL_FRAMES = 14448;
 
 export interface SubtitleCue {
   startFrame: number;
@@ -175,7 +175,7 @@ export const TA_SCENES: readonly TaSceneMeta[] = [
   },
   {
     "id": "s03",
-    "speaker": "Arya",
+    "speaker": "Erlinda",
     "chapter": "03 · BERANDA & TRANSPARANSI BEBAN TPA",
     "title": "Visualisasi Aliran Sampah Kota Surabaya",
     "audioFile": "audio_ta/s03.mp3",
@@ -241,7 +241,7 @@ export const TA_SCENES: readonly TaSceneMeta[] = [
   },
   {
     "id": "s04",
-    "speaker": "Arya",
+    "speaker": "Erlinda",
     "chapter": "04 · PENJELASAN ALAT SMART SCALE 3D",
     "title": "Arsitektur Modular ESP32, HX711 & Casing IP65",
     "audioFile": "audio_ta/s04.mp3",
@@ -332,7 +332,7 @@ export const TA_SCENES: readonly TaSceneMeta[] = [
   },
   {
     "id": "s05",
-    "speaker": "Arya",
+    "speaker": "Erlinda",
     "chapter": "05 · LOGIN & PWA PETUGAS (≤ 3 KLIK)",
     "title": "Pencatatan Lapangan Cepat & Offline-First",
     "audioFile": "audio_ta/s05.mp3",
@@ -403,7 +403,7 @@ export const TA_SCENES: readonly TaSceneMeta[] = [
   },
   {
     "id": "s06",
-    "speaker": "Arya",
+    "speaker": "Erlinda",
     "chapter": "06 · DASBOR EKSEKUTIF DLH",
     "title": "Peringatan Dini WASPADA & KRITIS",
     "audioFile": "audio_ta/s06.mp3",
@@ -474,7 +474,7 @@ export const TA_SCENES: readonly TaSceneMeta[] = [
   },
   {
     "id": "s07",
-    "speaker": "Arya",
+    "speaker": "Erlinda",
     "chapter": "07 · PETA 31 KECAMATAN & 21 TITIK",
     "title": "Pemantauan Spasial Beban Wilayah Surabaya",
     "audioFile": "audio_ta/s07.mp3",
@@ -798,62 +798,62 @@ export const TA_SCENES: readonly TaSceneMeta[] = [
     "chapter": "12 · DAMPAK TERUKUR & PENUTUP",
     "title": "Siap Pilot 9 Bulan · Sampah Terpantau, Surabaya Lega",
     "audioFile": "audio_ta/s12.mp3",
-    "audioSec": 42.0,
-    "durationInFrames": 1296,
+    "audioSec": 42.49,
+    "durationInFrames": 1311,
     "subtitles": [
       {
         "startFrame": 14,
-        "endFrame": 123,
+        "endFrame": 125,
         "text": "Dengan implementasi bertahap selama sembilan bulan,"
       },
       {
-        "startFrame": 123,
-        "endFrame": 272,
+        "startFrame": 125,
+        "endFrame": 277,
         "text": "SIGAP Sampah menghadirkan dampak nyata di empat dimensi: keputusan DLH"
       },
       {
-        "startFrame": 272,
-        "endFrame": 338,
+        "startFrame": 277,
+        "endFrame": 344,
         "text": "berlatensi di bawah lima menit,"
       },
       {
-        "startFrame": 338,
-        "endFrame": 485,
+        "startFrame": 344,
+        "endFrame": 494,
         "text": "pemantauan residu 624 ton per hari untuk mencegah kebakaran landfill,"
       },
       {
-        "startFrame": 485,
-        "endFrame": 583,
+        "startFrame": 494,
+        "endFrame": 594,
         "text": "transparansi KPI 21 kelurahan dan aduan warga,"
       },
       {
-        "startFrame": 583,
-        "endFrame": 718,
+        "startFrame": 594,
+        "endFrame": 731,
         "text": "serta efisiensi APBD melalui arsitektur IoT hibrida di 9 TPS3R."
       },
       {
-        "startFrame": 718,
-        "endFrame": 776,
+        "startFrame": 731,
+        "endFrame": 790,
         "text": "Standar terbuka MQTT, REST,"
       },
       {
-        "startFrame": 776,
-        "endFrame": 928,
+        "startFrame": 790,
+        "endFrame": 944,
         "text": "dan JSON SIPSN juga membuat solusi ini siap direplikasi ke kota lain di"
       },
       {
-        "startFrame": 928,
-        "endFrame": 975,
-        "text": "Indonesia. Saya Oryza,"
+        "startFrame": 944,
+        "endFrame": 1014,
+        "text": "Indonesia. Kami, Erlinda, Oryza,"
       },
       {
-        "startFrame": 975,
-        "endFrame": 1120,
-        "text": "bersama Arya dan Fika dari Kelompok 7 Teknologi Informasi FTEIC ITS,"
+        "startFrame": 1014,
+        "endFrame": 1133,
+        "text": "dan Fika dari Departemen Teknologi Informasi FTEIC ITS,"
       },
       {
-        "startFrame": 1120,
-        "endFrame": 1282,
+        "startFrame": 1133,
+        "endFrame": 1297,
         "text": "mengucapkan terima kasih. SIGAP Sampah: Sampah terpantau, Surabaya lega."
       }
     ]

@@ -15,27 +15,27 @@
 > Untuk menjawab akar masalah hilir dan hulu tanpa membebani APBD, kami merancang SIGAP Sampah, sistem pemantauan tonase aktual harian dan peringatan dini kapasitas TPA Benowo. Berdasarkan analisis AHP dan WDM, kami memilih arsitektur IoT Hibrida dengan skor tertinggi 3,76. Sistem ini terdiri dari empat lapisan: perangkat lapangan berupa Smart Scale IoT di 9 TPS3R utama, integrasi jembatan timbang TPA, serta aplikasi PWA ringan bagi ratusan TPS kecil. Data dikirim melalui jaringan 4G LTE menggunakan protokol MQTT dengan ring buffer offline menuju Cloud Jakarta yang patuh UU PDP 27 tahun 2022, lalu diolah menjadi peringatan dini berlatensi di bawah lima menit bagi DLH Kota Surabaya.
 
 ## 03 · BERANDA & TRANSPARANSI BEBAN TPA — Visualisasi Aliran Sampah Kota Surabaya
-- **Pembicara:** **Arya** | **Timestamp:** `01:44 – 02:12` (27.2 dtk)
+- **Pembicara:** **Erlinda** | **Timestamp:** `01:44 – 02:12` (27.2 dtk)
 
 > Sekarang mari kita lihat langsung prototipe web SIGAP Sampah yang telah berjalan. Pada halaman beranda publik, masyarakat dan pemangku kepentingan dapat melihat kondisi beban TPA Benowo secara terbuka. Grafik aliran Sankey menampilkan perbandingan nyata antara sampah yang masuk 1.624 ton per hari, kapasitas olah gasifikasi PSEL sebesar seribu ton per hari, dan selisih residu 624 ton per hari yang masih menumpuk di landfill. Desain antarmuka ini dibuat bersih dan informatif agar persoalan sampah kota mudah dipahami oleh pemerintah, kader lingkungan, maupun warga Surabaya.
 
 ## 04 · PENJELASAN ALAT SMART SCALE 3D — Arsitektur Modular ESP32, HX711 & Casing IP65
-- **Pembicara:** **Arya** | **Timestamp:** `02:12 – 02:57` (44.2 dtk)
+- **Pembicara:** **Erlinda** | **Timestamp:** `02:12 – 02:57` (44.2 dtk)
 
 > Inti pengumpulan data otomatis kami adalah perangkat keras Smart Scale modular yang dipasang di 9 TPS3R utama. Pada tampilan tiga dimensi interaktif di dasbor, petugas dapat memutar sudut pandang dari isometrik, depan, samping, hingga atas. Saat tombol Bongkar ditekan, terlihat susunan komponen internalnya secara jelas: dek timbang dengan empat sensor load cell, modul penguat ADC 24-bit HX711, mikrokontroler ESP32, layar OLED SSD1306, serta empat tombol fisik untuk memilih kategori organik, anorganik, residu, dan kirim. Seluruh elektronik dilindungi casing IP65 tahan air dan debu, dilengkapi panel surya, baterai cadangan, heartbeat 15 detik, serta ring buffer lokal agar data tetap aman saat sinyal terputus. Pada simulasi Wokwi, timbangan memakai skala 1 banding 100 dan mengirim data real-time melalui broker MQTT.
 
 ## 05 · LOGIN & PWA PETUGAS (≤ 3 KLIK) — Pencatatan Lapangan Cepat & Offline-First
-- **Pembicara:** **Arya** | **Timestamp:** `02:57 – 03:33` (35.1 dtk)
+- **Pembicara:** **Erlinda** | **Timestamp:** `02:57 – 03:33` (35.1 dtk)
 
 > Untuk ratusan TPS kecil yang belum memakai timbangan sensor, kami menyediakan Progressive Web App berukuran di bawah 30 megabita. Setelah masuk dengan autentikasi sesi terenkripsi scrypt dan cookie HttpOnly, petugas lapangan dapat mencatat setoran hanya dalam maksimal tiga klik. Pertama, pilih titik TPS dan ikon kategori sampah: organik, anorganik, atau residu. Kedua, masukkan berat timbangan misalnya 180 kilogram dan ambil foto bukti wajib untuk mencegah input fiktif. Ketiga, tekan tombol Kirim Setoran. Sistem langsung memvalidasi rentang berat secara otomatis, menyimpan secara lokal bila offline, dan menyinkronkan data ke dasbor DLH begitu sinyal kembali tersedia.
 
 ## 06 · DASBOR EKSEKUTIF DLH — Peringatan Dini WASPADA & KRITIS
-- **Pembicara:** **Arya** | **Timestamp:** `03:33 – 04:09` (35.1 dtk)
+- **Pembicara:** **Erlinda** | **Timestamp:** `03:33 – 04:09` (35.1 dtk)
 
 > Seluruh kiriman dari Smart Scale IoT, PWA petugas, dan jembatan timbang TPA langsung bermuara di Dasbor Eksekutif DLH. Di bagian atas tampil ringkasan real-time: tonase masuk hari ini, proyeksi akhir hari, serta proyeksi penumpukan residu. Panel peringatan di sisi kanan otomatis memicu status WASPADA bila proyeksi melampaui rata-rata 30 hari, dan status KRITIS ketika proyeksi residu melewati ambang batas DLH. Di bawahnya, pimpinan DLH dapat membaca grafik tren harian selama 30 hari, komposisi sampah organik, anorganik, dan residu, rata-rata bulanan, daftar 5 titik pengirim terbesar, serta riwayat setoran terbaru yang dapat difilter menurut sumber sensor, manual, maupun TPA.
 
 ## 07 · PETA 31 KECAMATAN & 21 TITIK — Pemantauan Spasial Beban Wilayah Surabaya
-- **Pembicara:** **Arya** | **Timestamp:** `04:09 – 04:32` (22.3 dtk)
+- **Pembicara:** **Erlinda** | **Timestamp:** `04:09 – 04:32` (22.3 dtk)
 
 > Pada menu Titik, DLH dapat memantau peta interaktif yang mencakup 31 kecamatan di Kota Surabaya beserta 21 titik timbang aktif yang terdiri dari 9 TPS3R Smart Scale dan 12 klaster TPS. Gradasi warna choropleth menunjukkan tingkat beban sampah di tiap kecamatan, sehingga DLH dapat segera melihat wilayah mana yang mengirim residu paling tinggi. Saat pin diklik, muncul rincian status perangkat, mode pencatatan, dan tonase harian dari titik tersebut.
 
@@ -62,4 +62,4 @@
 ## 12 · DAMPAK TERUKUR & PENUTUP — Siap Pilot 9 Bulan · Sampah Terpantau, Surabaya Lega
 - **Pembicara:** **Oryza** | **Timestamp:** `07:17 – 08:00` (42.0 dtk)
 
-> Dengan implementasi bertahap selama sembilan bulan, SIGAP Sampah menghadirkan dampak nyata di empat dimensi: keputusan DLH berlatensi di bawah lima menit, pemantauan residu 624 ton per hari untuk mencegah kebakaran landfill, transparansi KPI 21 kelurahan dan aduan warga, serta efisiensi APBD melalui arsitektur IoT hibrida di 9 TPS3R. Standar terbuka MQTT, REST, dan JSON SIPSN juga membuat solusi ini siap direplikasi ke kota lain di Indonesia. Saya Oryza, bersama Arya dan Fika dari Kelompok 7 Teknologi Informasi FTEIC ITS, mengucapkan terima kasih. SIGAP Sampah: Sampah terpantau, Surabaya lega.
+> Dengan implementasi bertahap selama sembilan bulan, SIGAP Sampah menghadirkan dampak nyata di empat dimensi: keputusan DLH berlatensi di bawah lima menit, pemantauan residu 624 ton per hari untuk mencegah kebakaran landfill, transparansi KPI 21 kelurahan dan aduan warga, serta efisiensi APBD melalui arsitektur IoT hibrida di 9 TPS3R. Standar terbuka MQTT, REST, dan JSON SIPSN juga membuat solusi ini siap direplikasi ke kota lain di Indonesia. Kami, Erlinda, Oryza, dan Fika dari Departemen Teknologi Informasi FTEIC ITS, mengucapkan terima kasih. SIGAP Sampah: Sampah terpantau, Surabaya lega.
