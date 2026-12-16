@@ -258,7 +258,7 @@ const SceneAudio: React.FC<{ scene: TaSceneMeta; includeVoice: boolean }> = ({
 }) => {
   if (!includeVoice) return null;
   return (
-    <Sequence from={14}>
+    <Sequence from={12}>
       <Audio src={staticFile(scene.audioFile)} volume={1} />
     </Sequence>
   );
@@ -1662,7 +1662,7 @@ export const SigapDemoTA: React.FC<SigapDemoTAProps> = ({
       <Audio
         src={staticFile("audio/bgm_modern.mp3")}
         loop
-        volume={includeVoice ? 0.12 : 0.16}
+        volume={includeVoice ? 0.08 : 0.16}
       />
 
       <TransitionSeries>
